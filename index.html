@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wesley Okoth — Developer Dashboard & Portfolio</title>
+<meta name="description" content="Personal developer dashboard, portfolio and WhatsApp project builder." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        colors: {
+          obsidian: '#020617',
+          panel: '#0b1220',
+          neon: '#34d399',
+          cyanx: '#22d3ee',
+        },
+        boxShadow: {
+          glow: '0 0 24px rgba(52,211,153,.25)',
+          glowcyan: '0 0 24px rgba(34,211,238,.22)',
+        },
+      },
+    },
+  };
+</script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  body { background:#020617; }
+  ::selection { background:rgba(52,211,153,.35); }
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-track { background:#020617; }
+  ::-webkit-scrollbar-thumb { background:#1e293b; border-radius:8px; border:2px solid #020617; }
+  ::-webkit-scrollbar-thumb:hover { background:#334155; }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(148,163,184,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,.055) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 40%, transparent 100%);
+  }
+  .glass {
+    background: linear-gradient(160deg, rgba(15,23,42,.82), rgba(2,6,23,.72));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(148,163,184,.14);
+  }
+  .glass-hover { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .glass-hover:hover {
+    transform: translateY(-3px);
+    border-color: rgba(52,211,153,.45);
+    box-shadow: 0 12px 40px -12px rgba(52,211,153,.25);
+  }
+  .view-enter { animation: viewIn .38s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes viewIn { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+
+  .pulse-dot { position:relative; }
+  .pulse-dot::after {
+    content:''; position:absolute; inset:-4px; border-radius:9999px;
+    border:2px solid rgba(52,211,153,.7); animation: ping2 1.8s cubic-bezier(0,0,.2,1) infinite;
+  }
+  @keyframes ping2 { 0%{transform:scale(.6);opacity:1} 80%,100%{transform:scale(1.5);opacity:0} }
+
+  .skeleton { position:relative; overflow:hidden; background:#0f172a; }
+  .skeleton::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg, transparent, rgba(148,163,184,.12), transparent);
+    animation: shimmer 1.4s infinite; transform: translateX(-100%);
+  }
+  @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+  .nav-btn { transition: all .2s ease; }
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(52,211,153,.16), rgba(34,211,238,.08));
+    border-color: rgba(52,211,153,.45) !important;
+    color:#a7f3d0;
+    box-shadow: 0 0 18px rgba(52,211,153,.15) inset;
+  }
+  .mobile-nav-btn.active { color:#34d399; }
+  .mobile-nav-btn.active .mnav-pill { opacity:1; transform:scaleX(1); }
+  .mnav-pill { opacity:0; transform:scaleX(.4); transition:all .25s ease; }
+
+  .pill.active { background:#059669; border-color:#34d399; color:#ecfdf5; box-shadow:0 0 14px rgba(52,211,153,.35); }
+
+  .type-card input:checked + div, .timeline-card input:checked + div {
+    border-color: rgba(52,211,153,.7);
+    background: linear-gradient(160deg, rgba(52,211,153,.14), rgba(34,211,238,.06));
+    box-shadow: 0 0 20px rgba(52,211,153,.18);
+  }
+  .type-card input:focus-visible + div, .timeline-card input:focus-visible + div { outline:2px solid #22d3ee; outline-offset:2px; }
+
+  .feat-row input:checked ~ .feat-box { border-color:rgba(52,211,153,.7); background:rgba(52,211,153,.12); }
+  .feat-row input:checked ~ .feat-check { background:#059669; border-color:#34d399; color:#fff; }
+
+  .skill-bar { transition: width 1s cubic-bezier(.22,1,.36,1); }
+
+  /* Press-and-hold skill focus popup */
+  .skill-tile { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .skill-tile:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+  .skill-tile.is-holding { border-color: rgba(52,211,153,.65) !important; box-shadow: 0 0 0 1px rgba(52,211,153,.35), 0 14px 34px -12px rgba(52,211,153,.35); }
+  #skillFocusPop {
+    position: fixed; z-index: 65; width: min(320px, calc(100vw - 32px));
+    pointer-events: none; opacity: 0; transform: translateY(8px) scale(.96);
+    transition: opacity .18s ease, transform .22s cubic-bezier(.22,1,.36,1);
+  }
+  #skillFocusPop.show { opacity: 1; transform: translateY(0) scale(1); }
+  #skillFocusPop .focus-bar { transition: width .55s cubic-bezier(.22,1,.36,1); }
+  @media (hover: none) { .skill-hint-desktop { display: none; } }
+  @media (hover: hover) { .skill-hint-touch { display: none; } }
+  .term-line { animation: viewIn .25s ease both; }
+  .caret::after { content:'▋'; color:#34d399; animation: blink 1s steps(1) infinite; margin-left:2px; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  .toast-in { animation: toastIn .3s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes toastIn { from { opacity:0; transform: translateY(10px) scale(.97); } to { opacity:1; transform:none; } }
+
+  .modal-panel { animation: modalIn .28s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes modalIn { from { opacity:0; transform: translateY(16px) scale(.98); } to { opacity:1; transform:none; } }
+
+  .float-wa { animation: waFloat 3s ease-in-out infinite; }
+  @keyframes waFloat { 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-4px);} }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+  @media print {
+    aside, header, nav, .no-print, #waFloatBtn, #toastWrap { display:none !important; }
+    main { padding:0 !important; margin:0 !important; }
+    section[data-view] { display:block !important; }
+    body { background:#fff; color:#000; }
+    .glass { background:#fff; border:1px solid #ccc; }
+  }
+</style>
+</head>
+
+<body class="bg-obsidian text-slate-200 font-sans antialiased min-h-screen overflow-x-hidden">
+
+<!-- Ambient background -->
+<div class="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
+  <div class="absolute inset-0 bg-grid"></div>
+  <div class="absolute -top-40 left-1/4 w-[480px] h-[480px] rounded-full bg-emerald-500/10 blur-[120px]"></div>
+  <div class="absolute top-1/3 -right-32 w-[420px] h-[420px] rounded-full bg-cyan-500/10 blur-[120px]"></div>
+  <div class="absolute bottom-0 left-0 w-[360px] h-[360px] rounded-full bg-emerald-400/5 blur-[100px]"></div>
+</div>
+
+<!-- ============ SIDEBAR (desktop) ============ -->
+<aside class="hidden lg:flex fixed inset-y-0 left-0 w-72 z-40 flex-col border-r border-slate-800/80 bg-slate-950/80 backdrop-blur-xl no-print">
+  <div class="p-6 pb-4">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-glow shrink-0">
+        <i data-lucide="terminal" class="w-6 h-6 text-slate-950"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="font-mono font-bold text-white truncate" data-bind="name">Wesley Okoth</p>
+        <p class="text-[11px] font-mono text-emerald-400 truncate" data-bind="handle">@yujiitadore</p>
+      </div>
+    </div>
+    <p class="mt-4 text-xs text-slate-400 leading-relaxed" data-bind="role">Full-Stack Web Developer &amp; IT Specialist</p>
+  </div>
+
+  <nav class="px-4 space-y-1.5" aria-label="Primary">
+    <button data-nav="overview" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Overview
+      <span class="ml-auto font-mono text-[10px] text-slate-500">01</span>
+    </button>
+    <button data-nav="projects" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60">
+      <i data-lucide="folder-git-2" class="w-5 h-5"></i> GitHub Projects
+      <span class="ml-auto font-mono text-[10px] text-slate-500">02</span>
+    </button>
+    <button data-nav="about" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60">
+      <i data-lucide="user-round" class="w-5 h-5"></i> About &amp; Stack
+      <span class="ml-auto font-mono text-[10px] text-slate-500">03</span>
+    </button>
+    <button data-nav="hire" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60">
+      <i data-lucide="rocket" class="w-5 h-5"></i> Hire Me
+      <span class="ml-auto font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">NEW</span>
+    </button>
+  </nav>
+
+  <div class="px-4 mt-6">
+    <button id="openTerminalBtn" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-cyan-400/50 hover:text-cyan-300 text-sm text-slate-300 transition-colors">
+      <i data-lucide="square-terminal" class="w-5 h-5 text-cyan-400"></i>
+      <span class="font-mono text-xs">Open Terminal</span>
+      <kbd class="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400">Ctrl K</kbd>
+    </button>
+  </div>
+
+  <div class="mt-auto p-4 space-y-3">
+    <div class="glass rounded-xl p-4">
+      <div class="flex items-center gap-2.5">
+        <span class="pulse-dot w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <p class="text-xs font-semibold text-emerald-300">System Online</p>
+        <span class="ml-auto font-mono text-[10px] text-slate-500" id="sideClock">--:--:--</span>
+      </div>
+      <p class="mt-2 text-[11px] text-slate-400 leading-relaxed">Available for freelance &amp; web projects.</p>
+      <div class="mt-3 flex gap-2">
+        <button id="resumeBtnSide" class="flex-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors">
+          <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Résumé
+        </button>
+        <button id="qrBtnSide" class="flex-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR Code
+        </button>
+      </div>
+    </div>
+    <div class="flex items-center justify-center gap-2">
+      <a data-bind-link="github" href="#" target="_blank" rel="noopener" aria-label="GitHub" class="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-300 hover:border-emerald-500/40 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-[18px] h-[18px]" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a data-bind-link="instagram" href="#" target="_blank" rel="noopener" aria-label="Instagram" class="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-300 hover:border-emerald-500/40 transition-colors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px]" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+      <a data-bind-link="whatsapp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp" class="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-300 hover:border-emerald-500/40 transition-colors"><i data-lucide="message-circle" class="w-4.5 h-4.5"></i></a>
+      <a data-bind-link="email" href="#" aria-label="Email" class="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-300 hover:border-emerald-500/40 transition-colors"><i data-lucide="mail" class="w-4.5 h-4.5"></i></a>
+    </div>
+    <p class="text-center font-mono text-[10px] text-slate-600">© <span id="year"></span> <span data-bind="name">Wesley Okoth</span> · v2.0</p>
+  </div>
+</aside>
+
+<!-- ============ MOBILE TOP BAR ============ -->
+<header class="lg:hidden sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl no-print">
+  <div class="flex items-center gap-3 px-4 py-3">
+    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shrink-0">
+      <i data-lucide="terminal" class="w-5 h-5 text-slate-950"></i>
+    </div>
+    <div class="min-w-0 flex-1">
+      <p class="font-mono font-bold text-sm text-white truncate" data-bind="name">Wesley Okoth</p>
+      <p class="font-mono text-[10px] text-emerald-400 flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ONLINE · <span id="topClock">--:--:--</span>
+      </p>
+    </div>
+    <button id="openTerminalBtnMobile" aria-label="Open terminal" class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-900 border border-slate-700 text-cyan-300 active:scale-95 transition-transform">
+      <i data-lucide="square-terminal" class="w-5 h-5"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ============ MAIN ============ -->
+<main class="relative z-10 lg:pl-72">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 lg:pt-10 pb-32 lg:pb-16">
+
+    <!-- ===== 1. OVERVIEW ===== -->
+    <section data-view="overview" class="view-enter">
+      <!-- Hero -->
+      <div class="glass rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-[80px] pointer-events-none"></div>
+        <div class="relative">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+              <span class="pulse-dot w-2 h-2 rounded-full bg-emerald-400"></span>
+              System Online • Available for Freelance &amp; Web Projects
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-mono text-xs text-slate-400">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span id="heroClock">--:--:--</span>
+              <span class="text-slate-600">·</span>
+              <span id="heroDate"></span>
+            </span>
+          </div>
+
+          <h1 class="mt-6 text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
+            Hi, I'm <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-emerald-400 to-cyan-400" data-bind="name">Wesley Okoth</span><span class="text-emerald-400">_</span>
+          </h1>
+          <p class="mt-3 text-base sm:text-lg text-slate-300 font-medium" data-bind="role">Full-Stack Web Developer &amp; IT Specialist</p>
+          <p class="mt-3 max-w-2xl text-sm sm:text-base text-slate-400 leading-relaxed">
+            I build fast, modern websites and digital systems that help businesses grow — from landing pages and
+            e-commerce stores to custom web apps. Based in <span class="text-slate-200 font-medium" data-bind="city">Nakuru, Kenya</span>.
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-3 no-print">
+            <button data-goto="projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-glow active:scale-[.98] transition-all">
+              <i data-lucide="folder-git-2" class="w-4 h-4"></i> View Projects
+            </button>
+            <button data-goto="hire" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/60 text-white font-semibold text-sm active:scale-[.98] transition-all">
+              <i data-lucide="rocket" class="w-4 h-4 text-cyan-300"></i> Create a Website for Me
+            </button>
+            <button id="heroTerminalBtn" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-mono text-xs text-slate-400 hover:text-cyan-300 border border-dashed border-slate-700 hover:border-cyan-400/50 transition-colors">
+              <i data-lucide="terminal" class="w-4 h-4"></i> try: <span class="text-cyan-300">help</span> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px]">Ctrl K</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+        <div class="glass glass-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <p class="font-mono text-[11px] uppercase tracking-widest text-slate-500">Public Repositories</p>
+            <i data-lucide="database" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <p class="mt-2 text-3xl font-black text-white" id="statRepos">—</p>
+          <p class="mt-1 text-xs text-slate-500 font-mono" id="statReposSub">syncing from GitHub…</p>
+        </div>
+        <div class="glass glass-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <p class="font-mono text-[11px] uppercase tracking-widest text-slate-500">Primary Tech Stack</p>
+            <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <p class="mt-2 text-3xl font-black text-white" id="statStack">—</p>
+          <p class="mt-1 text-xs text-slate-500 font-mono" id="statStackSub">most-used language</p>
+        </div>
+        <div class="glass glass-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <p class="font-mono text-[11px] uppercase tracking-widest text-slate-500">Active Projects</p>
+            <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <p class="mt-2 text-3xl font-black text-white" id="statActive">—</p>
+          <p class="mt-1 text-xs text-slate-500 font-mono">updated in last 90 days</p>
+        </div>
+      </div>
+
+      <!-- Featured projects -->
+      <div class="flex items-end justify-between mt-10 mb-4">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">// pinned</p>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Featured Projects</h2>
+        </div>
+        <button data-goto="projects" class="no-print inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-300 hover:text-emerald-200">
+          View all <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="featuredGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <!-- Contribution graph -->
+      <div class="glass rounded-2xl p-5 sm:p-6 mt-4">
+        <div class="flex flex-wrap items-center gap-2 justify-between">
+          <h3 class="font-bold text-white flex items-center gap-2">
+            <i data-lucide="git-commit-horizontal" class="w-5 h-5 text-emerald-400"></i> GitHub Activity
+          </h3>
+          <span class="font-mono text-[11px] text-slate-500">last 12 months · contributions</span>
+        </div>
+        <div class="mt-4 rounded-xl bg-slate-950/70 border border-slate-800 p-3 overflow-x-auto">
+          <img id="contribChart" alt="GitHub contribution graph" class="min-w-[560px] w-full h-auto" loading="lazy" />
+          <p id="contribFallback" class="hidden text-center text-sm text-slate-500 py-8 font-mono">
+            contribution graph unavailable — set your GitHub username in CONFIG
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. PROJECTS ===== -->
+    <section data-view="projects" class="hidden">
+      <p class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">// repositories</p>
+      <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">GitHub Projects</h2>
+      <p class="text-sm text-slate-400 mt-2 max-w-2xl">Live data from the GitHub API. Search and filter by language — cards with a homepage get a <span class="text-emerald-300 font-medium">Live Demo</span> button automatically.</p>
+
+      <div class="glass rounded-2xl p-4 sm:p-5 mt-6 no-print">
+        <div class="relative">
+          <i data-lucide="search" class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"></i>
+          <input id="repoSearch" type="search" placeholder="Search repositories by name or description…"
+            class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-500/20 transition" aria-label="Search repositories" />
+        </div>
+        <div id="langPills" class="flex flex-wrap gap-2 mt-4" role="group" aria-label="Filter by language"></div>
+      </div>
+
+      <p id="repoCount" class="font-mono text-xs text-slate-500 mt-5" aria-live="polite"></p>
+
+      <div id="repoError" class="hidden mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5">
+        <div class="flex items-start gap-3">
+          <i data-lucide="triangle-alert" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5"></i>
+          <div class="flex-1">
+            <p class="font-semibold text-amber-200 text-sm" id="repoErrorTitle">Couldn't load live repositories</p>
+            <p class="text-sm text-amber-200/70 mt-1" id="repoErrorMsg">The GitHub API may be rate-limited right now. Showing demo projects below — try again in a few minutes.</p>
+          </div>
+          <button id="repoRetry" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold hover:bg-amber-500/30 transition-colors">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Retry
+          </button>
+        </div>
+      </div>
+
+      <div id="repoGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4"></div>
+      <div id="repoEmpty" class="hidden mt-4 glass rounded-2xl p-10 text-center">
+        <i data-lucide="search-x" class="w-10 h-10 text-slate-600 mx-auto"></i>
+        <p class="mt-3 font-semibold text-white">No repositories match your filters</p>
+        <p class="text-sm text-slate-500 mt-1">Try a different search term or language.</p>
+      </div>
+    </section>
+
+    <!-- ===== 3. ABOUT ===== -->
+    <section data-view="about" class="hidden">
+      <p class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">// profile</p>
+      <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">About Me</h2>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
+        <!-- Profile card -->
+        <div class="glass rounded-2xl p-6 lg:col-span-1">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-2xl font-black text-slate-950 shadow-glow shrink-0" id="avatarInitials">WO</div>
+            <div class="min-w-0">
+              <h3 class="text-lg font-bold text-white truncate" data-bind="name">Wesley Okoth</h3>
+              <p class="text-xs font-mono text-emerald-400 truncate" data-bind="handle">@yujiitadore</p>
+            </div>
+          </div>
+          <p class="mt-4 text-sm text-slate-400 leading-relaxed">
+            <span data-bind="role">Full-Stack Web Developer &amp; IT Specialist</span> based in
+            <span class="text-slate-200" data-bind="city">Nakuru, Kenya</span>. I design and build fast, responsive
+            websites and practical digital systems — and I help clients get online with domains, payments and support.
+          </p>
+          <ul class="mt-5 space-y-2.5 text-sm">
+            <li class="flex items-center gap-2.5 text-slate-300"><i data-lucide="map-pin" class="w-4 h-4 text-emerald-400 shrink-0"></i><span data-bind="city">Nakuru, Kenya</span></li>
+            <li class="flex items-center gap-2.5 text-slate-300"><i data-lucide="briefcase" class="w-4 h-4 text-emerald-400 shrink-0"></i><span data-bind="role">Full-Stack Web Developer &amp; IT Specialist</span></li>
+            <li class="flex items-center gap-2.5 text-slate-300"><span class="pulse-dot w-2 h-2 rounded-full bg-emerald-400 ml-1 shrink-0"></span>Available for freelance projects</li>
+            <li class="flex items-center gap-2.5 text-slate-300"><i data-lucide="languages" class="w-4 h-4 text-emerald-400 shrink-0"></i>English · Swahili</li>
+          </ul>
+          <div class="flex gap-2 mt-6 no-print">
+            <button id="resumeBtnAbout" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold shadow-glow active:scale-[.98] transition-all">
+              <i data-lucide="file-down" class="w-4 h-4"></i> Download Résumé
+            </button>
+            <button id="qrBtnAbout" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600/60 hover:bg-slate-700 text-sm font-semibold text-white active:scale-[.98] transition-all" aria-label="Show QR code">
+              <i data-lucide="qr-code" class="w-4 h-4 text-cyan-300"></i> QR
+            </button>
+          </div>
+        </div>
+
+        <!-- Contact card -->
+        <div class="glass rounded-2xl p-6 lg:col-span-2" id="contactCard">
+          <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="contact-round" class="w-5 h-5 text-emerald-400"></i> Contact &amp; Socials</h3>
+          <p class="text-xs text-slate-500 mt-1 font-mono">tap copy to grab details instantly</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+            <div class="flex items-center gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+              <span class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-5 h-5 text-emerald-300"></i></span>
+              <div class="min-w-0 flex-1">
+                <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Email</p>
+                <p class="text-sm font-medium text-white truncate" data-bind="email">okothwesley17@gmail.com</p>
+              </div>
+              <button class="copy-btn shrink-0 w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-emerald-300 hover:border-emerald-500/40 active:scale-95 transition" data-copy-bind="email" aria-label="Copy email"><i data-lucide="copy" class="w-4 h-4"></i></button>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+              <span class="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center shrink-0"><i data-lucide="phone" class="w-5 h-5 text-cyan-300"></i></span>
+              <div class="min-w-0 flex-1">
+                <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Phone</p>
+                <p class="text-sm font-medium text-white truncate" data-bind="phone">+254 794 352 102</p>
+              </div>
+              <button class="copy-btn shrink-0 w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-emerald-300 hover:border-emerald-500/40 active:scale-95 transition" data-copy-bind="phone" aria-label="Copy phone"><i data-lucide="copy" class="w-4 h-4"></i></button>
+            </div>
+            <a data-bind-link="github" href="#" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 hover:border-emerald-500/40 transition-colors group">
+              <span class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-white" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>
+              <div class="min-w-0 flex-1">
+                <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500">GitHub</p>
+                <p class="text-sm font-medium text-white truncate group-hover:text-emerald-300 transition-colors" data-bind="githubPath">github.com/yujiitadore</p>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-500 shrink-0"></i>
+            </a>
+            <a data-bind-link="instagram" href="#" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 hover:border-emerald-500/40 transition-colors group">
+              <span class="w-10 h-10 rounded-lg bg-pink-500/10 border border-pink-500/25 flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-pink-300" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></span>
+              <div class="min-w-0 flex-1">
+                <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Instagram</p>
+                <p class="text-sm font-medium text-white truncate group-hover:text-emerald-300 transition-colors" data-bind="instagramPath">@s.t.u.n.a_o</p>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-500 shrink-0"></i>
+            </a>
+          </div>
+
+          <a data-bind-link="whatsapp" href="#" target="_blank" rel="noopener" class="mt-3 flex items-center gap-3 rounded-xl bg-gradient-to-r from-emerald-500/15 to-cyan-500/10 border border-emerald-500/30 p-3.5 hover:border-emerald-400/60 transition-colors group">
+            <span class="w-10 h-10 rounded-lg bg-emerald-500 flex items-center justify-center shrink-0 shadow-glow"><i data-lucide="message-circle" class="w-5 h-5 text-slate-950"></i></span>
+            <div class="flex-1 min-w-0">
+              <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300/80">Fastest response</p>
+              <p class="text-sm font-semibold text-white">Chat on WhatsApp</p>
+            </div>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-300 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Skills matrix -->
+      <div class="flex items-end justify-between mt-10 mb-4" id="skillsAnchor">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">// capabilities</p>
+          <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">Tech Stack &amp; Skills</h3>
+        </div>
+        <p class="hidden sm:flex items-center gap-1.5 font-mono text-[11px] text-slate-500 no-print">
+          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span class="skill-hint-desktop">hover a tile to focus its chart</span>
+          <span class="skill-hint-touch">press &amp; hold a tile to focus its chart</span>
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="skillsGrid"></div>
+    </section>
+
+    <!-- ===== 4. HIRE / WHATSAPP BUILDER ===== -->
+    <section data-view="hire" class="hidden">
+      <p class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">// services</p>
+      <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Create a Website for Me</h2>
+      <p class="text-sm text-slate-400 mt-2 max-w-2xl">Build your project brief below — pick a type, add features, choose a timeline — and send it straight to my WhatsApp. No forms, no waiting for email replies.</p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mt-6 items-start">
+        <!-- Builder form -->
+        <form id="briefForm" class="lg:col-span-3 space-y-4" novalidate>
+          <!-- Project type -->
+          <fieldset class="glass rounded-2xl p-5">
+            <legend class="font-bold text-white flex items-center gap-2 px-1"><i data-lucide="layout-template" class="w-5 h-5 text-emerald-400"></i> 1 · Project Type</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4" id="typeGrid"></div>
+          </fieldset>
+
+          <!-- Features -->
+          <fieldset class="glass rounded-2xl p-5">
+            <legend class="font-bold text-white flex items-center gap-2 px-1"><i data-lucide="list-checks" class="w-5 h-5 text-cyan-400"></i> 2 · Key Features</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4" id="featureGrid"></div>
+          </fieldset>
+
+          <!-- Timeline -->
+          <fieldset class="glass rounded-2xl p-5">
+            <legend class="font-bold text-white flex items-center gap-2 px-1"><i data-lucide="timer" class="w-5 h-5 text-emerald-400"></i> 3 · Estimated Timeline</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4" id="timelineGrid"></div>
+          </fieldset>
+
+          <!-- Notes -->
+          <div class="glass rounded-2xl p-5">
+            <label for="briefNotes" class="font-bold text-white flex items-center gap-2"><i data-lucide="notebook-pen" class="w-5 h-5 text-cyan-400"></i> 4 · Project Notes <span class="font-mono text-[10px] font-normal text-slate-500">(optional)</span></label>
+            <textarea id="briefNotes" rows="4" maxlength="600" placeholder="Tell me about your business, goals, colours you like, pages you need…"
+              class="mt-4 w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-500/20 transition resize-y"></textarea>
+            <p class="text-right font-mono text-[10px] text-slate-600 mt-1"><span id="notesCount">0</span>/600</p>
+          </div>
+        </form>
+
+        <!-- Live summary -->
+        <div class="lg:col-span-2 lg:sticky lg:top-24">
+          <div class="glass rounded-2xl p-5 border-emerald-500/20">
+            <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="receipt-text" class="w-5 h-5 text-emerald-400"></i> Your Brief</h3>
+            <div class="mt-4 rounded-xl bg-slate-950/80 border border-slate-800 p-4 font-mono text-xs leading-relaxed text-slate-300 whitespace-pre-wrap break-words" id="briefPreview" aria-live="polite"></div>
+
+            <div class="mt-4 flex items-end justify-between rounded-xl bg-gradient-to-r from-emerald-500/12 to-cyan-500/10 border border-emerald-500/25 px-4 py-3">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300/80">Estimated investment</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">final quote confirmed on WhatsApp</p>
+              </div>
+              <p class="text-lg font-black text-white whitespace-nowrap" id="priceEstimate">—</p>
+            </div>
+
+            <button id="sendWhatsAppBtn" type="button" class="mt-4 w-full inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-glow active:scale-[.98] transition-all">
+              <i data-lucide="message-circle" class="w-5 h-5"></i> Send Project Brief via WhatsApp
+            </button>
+            <p class="mt-3 text-center text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> Opens WhatsApp with your brief pre-filled — just hit send.
+            </p>
+          </div>
+
+          <div class="glass rounded-2xl p-5 mt-4">
+            <h4 class="font-bold text-white text-sm flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-cyan-300"></i> What happens next?</h4>
+            <ol class="mt-3 space-y-2.5 text-sm text-slate-400">
+              <li class="flex gap-2.5"><span class="font-mono text-emerald-400 font-bold">01</span> Your brief lands in my WhatsApp instantly.</li>
+              <li class="flex gap-2.5"><span class="font-mono text-emerald-400 font-bold">02</span> We chat through details &amp; I confirm the final quote.</li>
+              <li class="flex gap-2.5"><span class="font-mono text-emerald-400 font-bold">03</span> I design, build and launch — you approve every step.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-14 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 no-print">
+      <p class="font-mono">© <span id="year2"></span> <span data-bind="name">Wesley Okoth</span> · Built with HTML, Tailwind &amp; vanilla JS</p>
+      <button id="footerTerminalBtn" class="font-mono inline-flex items-center gap-1.5 hover:text-cyan-300 transition-colors">
+        <i data-lucide="terminal" class="w-3.5 h-3.5"></i> press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px]">Ctrl</kbd>+<kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px]">K</kbd> for terminal
+      </button>
+    </footer>
+  </div>
+</main>
+
+<!-- ============ MOBILE BOTTOM NAV ============ -->
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-800/90 bg-slate-950/90 backdrop-blur-xl no-print" aria-label="Mobile">
+  <div class="grid grid-cols-4">
+    <button data-nav="overview" class="mobile-nav-btn active relative flex flex-col items-center gap-1 py-2.5 text-slate-400">
+      <span class="mnav-pill absolute top-0 w-10 h-0.5 rounded-full bg-emerald-400"></span>
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Home</span>
+    </button>
+    <button data-nav="projects" class="mobile-nav-btn relative flex flex-col items-center gap-1 py-2.5 text-slate-400">
+      <span class="mnav-pill absolute top-0 w-10 h-0.5 rounded-full bg-emerald-400"></span>
+      <i data-lucide="folder-git-2" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Projects</span>
+    </button>
+    <button data-nav="about" class="mobile-nav-btn relative flex flex-col items-center gap-1 py-2.5 text-slate-400">
+      <span class="mnav-pill absolute top-0 w-10 h-0.5 rounded-full bg-emerald-400"></span>
+      <i data-lucide="user-round" class="w-5 h-5"></i><span class="text-[10px] font-semibold">About</span>
+    </button>
+    <button data-nav="hire" class="mobile-nav-btn relative flex flex-col items-center gap-1 py-2.5 text-slate-400">
+      <span class="mnav-pill absolute top-0 w-10 h-0.5 rounded-full bg-emerald-400"></span>
+      <i data-lucide="rocket" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Hire Me</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============ FLOATING WHATSAPP ============ -->
+<a id="waFloatBtn" data-bind-link="whatsapp" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
+   class="float-wa fixed z-40 right-4 bottom-24 lg:right-6 lg:bottom-6 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 shadow-glow flex items-center justify-center active:scale-95 transition-all no-print">
+  <svg viewBox="0 0 24 24" class="w-7 h-7 fill-slate-950" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+</a>
+
+<!-- ============ TERMINAL / COMMAND PALETTE ============ -->
+<div id="terminalModal" class="hidden fixed inset-0 z-[60] no-print" role="dialog" aria-modal="true" aria-label="Terminal command palette">
+  <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" data-close-terminal></div>
+  <div class="modal-panel relative max-w-2xl mx-auto mt-[8vh] sm:mt-[12vh] mx-4 sm:mx-auto rounded-2xl border border-emerald-500/30 bg-slate-950 shadow-glow overflow-hidden">
+    <div class="flex items-center gap-2 px-4 py-3 bg-slate-900/80 border-b border-slate-800">
+      <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+      <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+      <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+      <p class="ml-2 font-mono text-xs text-slate-400">visitor@portfolio: ~/terminal</p>
+      <button data-close-terminal class="ml-auto text-slate-500 hover:text-white transition-colors" aria-label="Close terminal"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="termOutput" class="h-64 sm:h-72 overflow-y-auto px-4 py-3 font-mono text-[13px] leading-relaxed text-slate-300"></div>
+    <div class="flex items-center gap-2 px-4 py-3 border-t border-slate-800 bg-slate-900/60">
+      <span class="font-mono text-emerald-400 text-sm shrink-0">➜ ~</span>
+      <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="type 'help' and press Enter…"
+        class="flex-1 bg-transparent font-mono text-sm text-white placeholder:text-slate-600 focus:outline-none caret-emerald-400" aria-label="Terminal input" />
+    </div>
+    <div class="px-4 pb-3 pt-1 flex flex-wrap gap-1.5 bg-slate-900/60 border-t border-slate-800/60" id="termChips"></div>
+  </div>
+</div>
+
+<!-- ============ QR MODAL ============ -->
+<div id="qrModal" class="hidden fixed inset-0 z-[60] no-print" role="dialog" aria-modal="true" aria-label="WhatsApp QR code">
+  <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" data-close-qr></div>
+  <div class="modal-panel relative max-w-xs mx-auto mt-[16vh] mx-4 sm:mx-auto glass rounded-3xl p-6 text-center shadow-glowcyan">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="qr-code" class="w-5 h-5 text-cyan-300"></i> Scan to Chat</h3>
+      <button data-close-qr class="text-slate-500 hover:text-white transition-colors" aria-label="Close QR code"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <p class="text-xs text-slate-400 mt-1.5">Point your phone camera here to open my WhatsApp.</p>
+    <div class="mt-4 rounded-2xl bg-white p-3 inline-block">
+      <img id="qrImgModal" alt="QR code linking to WhatsApp" class="w-48 h-48" loading="lazy" />
+    </div>
+    <p class="mt-3 font-mono text-[11px] text-slate-500" data-bind="phone">+254 794 352 102</p>
+    <a data-bind-link="whatsapp" href="#" target="_blank" rel="noopener" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors">
+      <i data-lucide="message-circle" class="w-4 h-4"></i> Open WhatsApp instead
+    </a>
+  </div>
+</div>
+
+<!-- Skill focus popup (press-and-hold / hover) -->
+<div id="skillFocusPop" class="no-print" aria-hidden="true">
+  <div class="glass rounded-2xl p-4 shadow-glow border-emerald-500/40">
+    <div class="flex items-center gap-2.5">
+      <span id="skillFocusIcon" class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0"></span>
+      <div class="min-w-0 flex-1">
+        <p id="skillFocusTitle" class="font-bold text-white text-sm truncate"></p>
+        <p class="font-mono text-[10px] text-slate-500">skill focus · release to close</p>
+      </div>
+      <span id="skillFocusAvg" class="font-mono text-xs font-bold text-emerald-300 shrink-0"></span>
+    </div>
+    <div id="skillFocusBars" class="mt-3.5 space-y-2.5"></div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toastWrap" class="fixed z-[70] top-4 right-4 space-y-2 pointer-events-none no-print" aria-live="polite"></div>
+
+<script>
+/* ================================================================
+   CONFIG — edit these values once, everything updates everywhere.
+   ================================================================ */
+const CONFIG = {
+  name: 'Wesley Okoth',
+  role: 'Full-Stack Web Developer & IT Specialist',
+  city: 'Nakuru, Kenya',
+  email: 'okothwesley17@gmail.com',
+  phone: '+254 794 352 102',
+  whatsapp: '254794352102',              // country code + number, NO plus sign, NO spaces
+  githubUsername: 'yujiitadore',        // <-- your GitHub username
+  instagram: 'https://www.instagram.com/s.t.u.n.a_o',
+};
+
+/* ---------------- Demo fallback data (shown if API fails) ---------------- */
+const DEMO_REPOS = [
+  {
+    "name": "princess-suki-scrapbook",
+    "description": "Princess Suki's interactive Polaroid scrapbook — draggable polaroids, Shake-to-Reveal, Qing Madi player, and login gate",
+    "language": "HTML",
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "updated_at": "2026-12-09T14:44:40Z",
+    "html_url": "https://github.com/yujiitadore/princess-suki-scrapbook",
+    "homepage": "",
+    "private": true
+  },
+  {
+    "name": "orbit-demo-trading",
+    "description": "Demo-only trading practice app with Deriv market data.",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "updated_at": "2026-12-07T08:47:32Z",
+    "html_url": "https://github.com/yujiitadore/orbit-demo-trading",
+    "homepage": "",
+    "private": true
+  },
+  {
+    "name": "shamba-market",
+    "description": "Shamba Market — Kenyan farm-to-farm marketplace prototype",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "updated_at": "2026-12-05T11:23:42Z",
+    "html_url": "https://github.com/yujiitadore/shamba-market",
+    "homepage": "",
+    "private": true
+  },
+  {
+    "name": "wayfare-flight-booking",
+    "description": "Kenyan-focused flight booking demo",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "updated_at": "2026-12-05T09:25:10Z",
+    "html_url": "https://github.com/yujiitadore/wayfare-flight-booking",
+    "homepage": "",
+    "private": true
+  },
+  {
+    "name": "rps-royale",
+    "description": "RPS Royale — rock-paper-scissors demo with Supabase authentication and live player presence.",
+    "language": "JavaScript",
+    "stargazers_count": 1,
+    "forks_count": 0,
+    "updated_at": "2026-12-05T07:14:24Z",
+    "html_url": "https://github.com/yujiitadore/rps-royale",
+    "homepage": "",
+    "private": true
+  },
+  {
+    "name": "janns-cosmetics-spa",
+    "description": "Storefront, product orders, appointment requests, and staff admin for JANN'S COSMETICS & SPA.",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "updated_at": "2026-12-05T07:05:05Z",
+    "html_url": "https://github.com/yujiitadore/janns-cosmetics-spa",
+    "homepage": "",
+    "private": true
+  },
+  {
+    "name": "my-boo",
+    "description": "",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "updated_at": "2026-02-28T16:23:12Z",
+    "html_url": "https://github.com/yujiitadore/my-boo",
+    "homepage": "",
+    "private": false
+  },
+  {
+    "name": "our-garden",
+    "description": "",
+    "language": null,
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "updated_at": "2026-02-28T16:10:35Z",
+    "html_url": "https://github.com/yujiitadore/our-garden",
+    "homepage": "",
+    "private": false
+  }
+];
+
+/* ---------------- Skills matrix ---------------- */
+const SKILLS = [
+  { title:'Frontend', icon:'monitor-smartphone', color:'emerald', items:[
+    ['HTML5 / CSS3', 95], ['JavaScript (ES6+)', 92], ['Tailwind CSS', 90], ['React', 78],
+  ]},
+  { title:'Backend & Scripting', icon:'server-cog', color:'cyan', items:[
+    ['Python', 88], ['Java', 80], ['Node.js / REST APIs', 82], ['SQL / SQLite', 84],
+  ]},
+  { title:'OS & Systems', icon:'hard-drive', color:'emerald', items:[
+    ['Linux (Ubuntu/Debian)', 90], ['Windows', 92], ['Networking & Support', 85], ['Hosting & Domains', 88],
+  ]},
+  { title:'Tools & Workflow', icon:'wrench', color:'cyan', items:[
+    ['Git & GitHub', 93], ['VS Code', 95], ['M-Pesa / Payment APIs', 80], ['SEO Basics', 76],
+  ]},
+];
+
+/* ---------------- Hire builder data ---------------- */
+const PROJECT_TYPES = [
+  { id:'landing',    label:'Landing Page',          desc:'One-page site that sells a product or service', icon:'mouse-pointer-click', base:[15000, 30000] },
+  { id:'portfolio',  label:'Business Portfolio',    desc:'Showcase your work, services & testimonials',   icon:'briefcase',           base:[20000, 40000] },
+  { id:'ecommerce',  label:'E-Commerce Store',      desc:'Online shop with cart & payments',              icon:'shopping-cart',       base:[45000, 90000] },
+  { id:'webapp',     label:'Custom Web App',        desc:'Dashboards, systems & booking tools',           icon:'app-window',          base:[80000, 200000] },
+  { id:'consult',    label:'System / IT Consultation', desc:'Setup, support, training & troubleshooting', icon:'headset',             base:[5000, 15000] },
+];
+const FEATURES = [
+  { id:'responsive', label:'Mobile Responsive Design', price:0 },
+  { id:'mpesa',      label:'M-Pesa / Payment Integration', price:8000 },
+  { id:'domain',     label:'Custom Domain Setup', price:3000 },
+  { id:'seo',        label:'SEO Optimization', price:6000 },
+  { id:'admin',      label:'Admin Dashboard', price:15000 },
+  { id:'whatsapp',   label:'WhatsApp Chat Integration', price:2500 },
+  { id:'forms',      label:'Contact / Booking Forms', price:4000 },
+  { id:'hosting',    label:'Hosting & Launch Support', price:5000 },
+];
+const TIMELINES = [
+  { id:'urgent',   label:'Urgent',   sub:'1 Week',        mult:1.3 },
+  { id:'standard', label:'Standard', sub:'2–3 Weeks',     mult:1 },
+  { id:'flexible', label:'Flexible', sub:'No Rush',       mult:0.9 },
+];
+
+const LANG_COLORS = {
+  JavaScript:'#f1e05a', TypeScript:'#3178c6', Python:'#3572A5', Java:'#b07219',
+  HTML:'#e34c26', CSS:'#563d7c', PHP:'#4F5D95', 'C++':'#f34b7d', 'C#':'#178600',
+  Go:'#00ADD8', Rust:'#dea584', Ruby:'#701516', Shell:'#89e051', Vue:'#41b883',
+};
+
+/* ---------------- Helpers ---------------- */
+const $  = (s, c=document) => c.querySelector(s);
+const $$ = (s, c=document) => [...c.querySelectorAll(s)];
+const esc = (s='') => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const icons = () => window.lucide && lucide.createIcons();
+const fmtKES = n => 'KSh ' + Math.round(n/1000).toLocaleString() + 'k';
+
+function timeAgo(iso){
+  const s = (Date.now() - new Date(iso).getTime())/1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s/60) + 'm ago';
+  if (s < 86400) return Math.floor(s/3600) + 'h ago';
+  if (s < 86400*30) return Math.floor(s/86400) + 'd ago';
+  if (s < 86400*365) return Math.floor(s/86400/30) + 'mo ago';
+  return Math.floor(s/86400/365) + 'y ago';
+}
+function toast(msg, icon='check'){
+  const el = document.createElement('div');
+  el.className = 'toast-in pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 border border-emerald-500/40 shadow-glow text-sm font-medium text-white max-w-xs';
+  el.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 text-emerald-300 shrink-0"></i><span>${esc(msg)}</span>`;
+  $('#toastWrap').appendChild(el); icons();
+  setTimeout(()=>{ el.style.transition='all .3s'; el.style.opacity='0'; el.style.transform='translateY(-6px)'; setTimeout(()=>el.remove(),300); }, 2600);
+}
+async function copyText(text, label){
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+  toast(`${label} copied to clipboard`, 'clipboard-check');
+}
+
+/* ---------------- Bind CONFIG into the page ---------------- */
+function waLink(message){
+  const base = `https://wa.me/${CONFIG.whatsapp}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+function applyConfig(){
+  document.title = `${CONFIG.name} — Developer Dashboard & Portfolio`;
+  const initials = CONFIG.name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  $('#avatarInitials').textContent = initials;
+  $$('[data-bind="name"]').forEach(el => el.textContent = CONFIG.name);
+  $$('[data-bind="role"]').forEach(el => el.textContent = CONFIG.role);
+  $$('[data-bind="city"]').forEach(el => el.textContent = CONFIG.city);
+  $$('[data-bind="email"]').forEach(el => el.textContent = CONFIG.email);
+  $$('[data-bind="phone"]').forEach(el => el.textContent = CONFIG.phone);
+  $$('[data-bind="handle"]').forEach(el => el.textContent = '@' + CONFIG.githubUsername);
+  $$('[data-bind="githubPath"]').forEach(el => el.textContent = 'github.com/' + CONFIG.githubUsername);
+  $$('[data-bind="instagramPath"]').forEach(el => el.textContent = '@' + CONFIG.instagram.split('/').filter(Boolean).pop());
+  $$('[data-bind-link="github"]').forEach(el => el.href = `https://github.com/${CONFIG.githubUsername}`);
+  $$('[data-bind-link="instagram"]').forEach(el => el.href = CONFIG.instagram);
+  $$('[data-bind-link="email"]').forEach(el => el.href = `mailto:${CONFIG.email}`);
+  $$('[data-bind-link="whatsapp"]').forEach(el => el.href = waLink(`Hello ${CONFIG.name}! I found your portfolio and I'd like to discuss a project.`));
+
+  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(waLink())}`;
+  $('#qrImgModal').src = qr;
+
+  const chart = $('#contribChart');
+  chart.src = `https://ghchart.rshah.org/emerald/${CONFIG.githubUsername}`;
+  chart.onerror = () => { chart.classList.add('hidden'); $('#contribFallback').classList.remove('hidden'); };
+  $('#year').textContent = $('#year2').textContent = new Date().getFullYear();
+}
+
+/* ---------------- Clock ---------------- */
+function tickClock(){
+  const now = new Date();
+  const t = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  ['heroClock','topClock','sideClock'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; });
+  $('#heroDate').textContent = now.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+}
+
+/* ---------------- View switching ---------------- */
+let currentView = 'overview';
+function showView(name, focusHeading=true){
+  currentView = name;
+  $$('section[data-view]').forEach(sec => {
+    const on = sec.dataset.view === name;
+    sec.classList.toggle('hidden', !on);
+    if (on) { sec.classList.remove('view-enter'); void sec.offsetWidth; sec.classList.add('view-enter'); }
+  });
+  $$('[data-nav]').forEach(b => {
+    const on = b.dataset.nav === name;
+    b.classList.toggle('active', on);
+    if (b.classList.contains('mobile-nav-btn')) b.classList.toggle('active', on);
+  });
+  history.replaceState(null, '', '#' + name);
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (name === 'about') animateSkillBars();
+}
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');
+  const go  = e.target.closest('[data-goto]');
+  if (nav) showView(nav.dataset.nav);
+  if (go)  showView(go.dataset.goto);
+});
+
+/* ---------------- GitHub repos ---------------- */
+let allRepos = [], isDemo = false;
+const filterState = { query:'', lang:'All' };
+
+function skeletonCards(n=6){
+  return Array.from({length:n}).map(()=>`
+    <div class="glass rounded-2xl p-5 space-y-3" aria-hidden="true">
+      <div class="skeleton h-5 w-2/3 rounded"></div>
+      <div class="skeleton h-4 w-full rounded"></div>
+      <div class="skeleton h-4 w-5/6 rounded"></div>
+      <div class="flex gap-2 pt-2"><div class="skeleton h-8 w-24 rounded-lg"></div><div class="skeleton h-8 w-24 rounded-lg"></div></div>
+    </div>`).join('');
+}
+
+function repoCard(r){
+  const color = LANG_COLORS[r.language] || '#94a3b8';
+  const demo = isDemo ? '<span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300">DEMO</span>' : '';
+  const priv = r.private ? '<span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/30 text-violet-300">PRIVATE</span>' : '';
+  return `
+  <article class="glass glass-hover rounded-2xl p-5 flex flex-col">
+    <div class="flex items-start gap-2">
+      <i data-lucide="folder-git-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+      <h3 class="font-bold text-white break-words leading-snug flex-1">${esc(r.name)} ${demo} ${priv}</h3>
+    </div>
+    <p class="mt-2.5 text-sm text-slate-400 leading-relaxed flex-1">${esc(r.description || 'No description provided.')}</p>
+    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-slate-400">
+      ${r.language ? `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${color}"></span>${esc(r.language)}</span>` : ''}
+      <span class="inline-flex items-center gap-1"><i data-lucide="star" class="w-3.5 h-3.5 text-amber-300"></i>${r.stargazers_count ?? 0}</span>
+      <span class="inline-flex items-center gap-1"><i data-lucide="git-fork" class="w-3.5 h-3.5 text-cyan-300"></i>${r.forks_count ?? 0}</span>
+      <span class="inline-flex items-center gap-1 ml-auto"><i data-lucide="clock" class="w-3.5 h-3.5"></i>${timeAgo(r.updated_at)}</span>
+    </div>
+    <div class="mt-4 pt-4 border-t border-slate-800 flex gap-2 no-print">
+      <a href="${esc(r.html_url)}" target="_blank" rel="noopener" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition-colors">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> View Source
+      </a>
+      ${r.homepage ? `<a href="${esc(r.homepage)}" target="_blank" rel="noopener" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-glow transition-colors">
+        <i data-lucide="external-link" class="w-4 h-4"></i> Live Demo
+      </a>` : ''}
+    </div>
+  </article>`;
+}
+
+function filteredRepos(){
+  const q = filterState.query.trim().toLowerCase();
+  return allRepos.filter(r => {
+    const langOk = filterState.lang === 'All' || (r.language || 'Other') === filterState.lang;
+    const qOk = !q || (r.name + ' ' + (r.description||'')).toLowerCase().includes(q);
+    return langOk && qOk;
+  });
+}
+
+function renderPills(){
+  const langs = ['All', ...new Set(allRepos.map(r => r.language || 'Other'))];
+  $('#langPills').innerHTML = langs.map(l =>
+    `<button class="pill ${filterState.lang===l?'active':''} px-3.5 py-1.5 rounded-full border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-emerald-400/50 hover:text-white transition-all" data-lang="${esc(l)}">${esc(l)}</button>`
+  ).join('');
+  $$('#langPills .pill').forEach(b => b.addEventListener('click', () => { filterState.lang = b.dataset.lang; renderPills(); renderRepos(); }));
+}
+
+function renderRepos(){
+  const list = filteredRepos();
+  $('#repoGrid').innerHTML = list.map(repoCard).join('');
+  $('#repoEmpty').classList.toggle('hidden', list.length > 0);
+  $('#repoCount').textContent = `// ${list.length} of ${allRepos.length} repositories${isDemo ? ' · saved snapshot' : ''}`;
+  icons();
+}
+
+function renderFeatured(){
+  const top = [...allRepos].sort((a,b)=>(b.stargazers_count||0)-(a.stargazers_count||0)).slice(0,3);
+  $('#featuredGrid').innerHTML = top.length ? top.map(repoCard).join('')
+    : '<p class="text-sm text-slate-500 font-mono md:col-span-3">No featured projects yet.</p>';
+  icons();
+}
+
+function updateStats(){
+  $('#statRepos').textContent = allRepos.length || '—';
+  $('#statReposSub').textContent = isDemo ? 'saved snapshot' : 'synced from GitHub API';
+  const freq = {};
+  allRepos.forEach(r => { if (r.language) freq[r.language] = (freq[r.language]||0)+1; });
+  const top = Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
+  $('#statStack').textContent = top ? top[0] : '—';
+  $('#statStackSub').textContent = top ? `${top[1]} repos · most-used language` : 'most-used language';
+  const cutoff = Date.now() - 90*86400*1000;
+  $('#statActive').textContent = allRepos.filter(r => new Date(r.updated_at) > cutoff).length;
+}
+
+async function loadRepos(){
+  $('#repoGrid').innerHTML = skeletonCards(6);
+  $('#featuredGrid').innerHTML = skeletonCards(3);
+  $('#repoError').classList.add('hidden');
+  try {
+    const res = await fetch(`https://api.github.com/users/${CONFIG.githubUsername}/repos?sort=updated&per_page=100`,
+      { headers:{ 'Accept':'application/vnd.github+json' } });
+    if (res.status === 403) throw new Error('rate');
+    if (!res.ok) throw new Error('http ' + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error('empty');
+    // Public repos come live from the API. Private repos are never returned
+    // by the unauthenticated API, so merge in the embedded snapshot of them.
+    // HIDDEN_REPOS are excluded from the dashboard only (still on GitHub).
+    const HIDDEN_REPOS = ['princess-suki-scrapbook', 'my-boo', 'our-garden'];
+    const isHidden = r => HIDDEN_REPOS.includes(r.name.toLowerCase());
+    const liveNames = new Set(data.map(r => r.name.toLowerCase()));
+    const privates = DEMO_REPOS.filter(r => r.private && !liveNames.has(r.name.toLowerCase()));
+    allRepos = [...data, ...privates].filter(r => !isHidden(r))
+      .sort((a,b) => new Date(b.updated_at) - new Date(a.updated_at));
+    isDemo = false;
+    if (!allRepos.length) throw new Error('empty');
+  } catch (err) {
+    const HIDDEN_REPOS = ['princess-suki-scrapbook', 'my-boo', 'our-garden'];
+    allRepos = DEMO_REPOS.filter(r => !HIDDEN_REPOS.includes(r.name.toLowerCase())); isDemo = true;
+    $('#repoErrorTitle').textContent = err.message === 'rate' ? 'GitHub API rate limit reached' : 'Couldn\'t load live repositories';
+    $('#repoErrorMsg').textContent = err.message === 'rate'
+      ? 'GitHub allows 60 unauthenticated requests/hour per IP. Showing saved projects below — please retry in a few minutes.'
+      : 'Showing saved projects below. Set your real GitHub username in CONFIG (top of the script) to load live data.';
+    $('#repoError').classList.remove('hidden');
+  }
+  renderPills(); renderRepos(); renderFeatured(); updateStats(); icons();
+}
+
+/* ---------------- Skills ---------------- */
+function renderSkills(){
+  const barColor = c => c === 'cyan'
+    ? 'bg-gradient-to-r from-cyan-400 to-sky-400'
+    : 'bg-gradient-to-r from-emerald-400 to-teal-300';
+  $('#skillsGrid').innerHTML = SKILLS.map((cat, i) => `
+    <div class="skill-tile glass glass-hover rounded-2xl p-5 cursor-pointer" tabindex="0" role="button"
+         data-skill-idx="${i}" aria-label="${esc(cat.title)} — press and hold to focus chart">
+      <h4 class="font-bold text-white flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-lg ${cat.color==='cyan'?'bg-cyan-500/10 border-cyan-500/25 text-cyan-300':'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'} border flex items-center justify-center">
+          <i data-lucide="${cat.icon}" class="w-4.5 h-4.5"></i>
+        </span>${cat.title}
+        <span class="ml-auto font-mono text-[10px] text-slate-600 hidden sm:inline">hold to focus</span>
+      </h4>
+      <div class="mt-4 space-y-3.5">
+        ${cat.items.map(([name, pct]) => `
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300 font-medium">${name}</span>
+              <span class="font-mono text-slate-500">${pct}%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="skill-bar h-full rounded-full ${barColor(cat.color)}" data-w="${pct}" style="width:0%"></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+  icons();
+  initSkillFocus();
+}
+
+/* Press-and-hold (touch/mouse) + hover (desktop) skill chart focus popup */
+let skillFocusTile = null, skillFocusTimer = null, skillFocusPointerId = null;
+function skillBarColor(color){
+  return color === 'cyan'
+    ? 'bg-gradient-to-r from-cyan-400 to-sky-400'
+    : 'bg-gradient-to-r from-emerald-400 to-teal-300';
+}
+function openSkillFocus(tile){
+  const cat = SKILLS[Number(tile.dataset.skillIdx)];
+  if (!cat) return;
+  skillFocusTile = tile;
+  tile.classList.add('is-holding');
+  const pop = $('#skillFocusPop');
+  $('#skillFocusTitle').textContent = cat.title;
+  $('#skillFocusIcon').innerHTML = `<i data-lucide="${cat.icon}" class="w-4 h-4"></i>`;
+  $('#skillFocusIcon').className = `w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${cat.color==='cyan' ? 'bg-cyan-500/10 border-cyan-500/25 text-cyan-300' : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'}`;
+  const avg = Math.round(cat.items.reduce((s,[,p]) => s+p, 0) / cat.items.length);
+  $('#skillFocusAvg').textContent = avg + '% avg';
+  $('#skillFocusBars').innerHTML = cat.items.map(([name, pct]) => `
+    <div>
+      <div class="flex justify-between text-[11px] mb-1">
+        <span class="text-slate-200 font-medium">${esc(name)}</span>
+        <span class="font-mono text-slate-400">${pct}%</span>
+      </div>
+      <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+        <div class="focus-bar h-full rounded-full ${skillBarColor(cat.color)}" data-w="${pct}" style="width:0%"></div>
+      </div>
+    </div>`).join('');
+  icons();
+  // Position: above the tile when there's room, else below; clamped to viewport
+  const r = tile.getBoundingClientRect();
+  const popW = Math.min(320, window.innerWidth - 32);
+  let left = Math.min(Math.max(16, r.left + r.width/2 - popW/2), window.innerWidth - popW - 16);
+  let top = r.top - 12;
+  pop.style.left = left + 'px';
+  pop.style.top = '0px';
+  pop.classList.add('show');
+  const popH = pop.offsetHeight;
+  top = (r.top - popH - 12 >= 8) ? r.top - popH - 12 : r.bottom + 12;
+  top = Math.min(Math.max(8, top), window.innerHeight - popH - 8);
+  pop.style.top = top + 'px';
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    $$('#skillFocusBars .focus-bar').forEach(b => b.style.width = b.dataset.w + '%')));
+}
+function closeSkillFocus(){
+  clearTimeout(skillFocusTimer); skillFocusTimer = null; skillFocusPointerId = null;
+  if (skillFocusTile) skillFocusTile.classList.remove('is-holding');
+  skillFocusTile = null;
+  $('#skillFocusPop')?.classList.remove('show');
+}
+function initSkillFocus(){
+  $$('.skill-tile').forEach(tile => {
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (fine) {
+      // Desktop: hover opens, leaving closes; press-and-hold also works
+      tile.addEventListener('mouseenter', () => openSkillFocus(tile));
+      tile.addEventListener('mouseleave', closeSkillFocus);
+      tile.addEventListener('focus', () => openSkillFocus(tile));
+      tile.addEventListener('blur', closeSkillFocus);
+      tile.addEventListener('pointerdown', e => {
+        skillFocusPointerId = e.pointerId;
+        try { tile.setPointerCapture(e.pointerId); } catch {}
+        openSkillFocus(tile);
+      });
+      const release = () => { if (skillFocusPointerId !== null) closeSkillFocus(); };
+      tile.addEventListener('pointerup', release);
+      tile.addEventListener('pointercancel', release);
+      tile.addEventListener('lostpointercapture', release);
+    } else {
+      // Touch: press-and-hold opens, release closes
+      tile.addEventListener('pointerdown', e => {
+        skillFocusPointerId = e.pointerId;
+        try { tile.setPointerCapture(e.pointerId); } catch {}
+        skillFocusTimer = setTimeout(() => openSkillFocus(tile), 180);
+      });
+      const release = () => { if (skillFocusPointerId !== null) closeSkillFocus(); };
+      tile.addEventListener('pointerup', release);
+      tile.addEventListener('pointercancel', release);
+      tile.addEventListener('lostpointercapture', release);
+      tile.addEventListener('contextmenu', e => e.preventDefault());
+      tile.addEventListener('focus', () => openSkillFocus(tile));
+      tile.addEventListener('blur', closeSkillFocus);
+    }
+  });
+  window.addEventListener('scroll', closeSkillFocus, { passive: true });
+  window.addEventListener('resize', closeSkillFocus);
+}
+function animateSkillBars(){
+  requestAnimationFrame(()=> setTimeout(() =>
+    $$('.skill-bar').forEach(b => b.style.width = b.dataset.w + '%'), 60));
+}
+
+/* ---------------- Hire builder ---------------- */
+function renderBuilder(){
+  $('#typeGrid').innerHTML = PROJECT_TYPES.map((t,i) => `
+    <label class="type-card cursor-pointer ${i===PROJECT_TYPES.length-1?'sm:col-span-2':''}">
+      <input type="radio" name="ptype" value="${t.id}" class="sr-only" ${i===0?'checked':''} />
+      <div class="h-full rounded-xl border border-slate-700/80 bg-slate-950/60 p-4 transition-all hover:border-emerald-400/40">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="${t.icon}" class="w-5 h-5 text-emerald-300"></i>
+          <span class="font-semibold text-white text-sm">${t.label}</span>
+        </div>
+        <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">${t.desc}</p>
+        <p class="mt-2 font-mono text-[11px] text-cyan-300/90">from ${fmtKES(t.base[0])}</p>
+      </div>
+    </label>`).join('');
+
+  $('#featureGrid').innerHTML = FEATURES.map(f => `
+    <label class="feat-row cursor-pointer flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-3 hover:border-slate-600 transition-colors">
+      <input type="checkbox" value="${f.id}" class="sr-only" ${f.id==='responsive'?'checked':''} />
+      <span class="feat-check w-5 h-5 rounded-md border border-slate-600 flex items-center justify-center text-transparent shrink-0 transition-all">
+        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+      </span>
+      <span class="feat-box flex-1 text-sm text-slate-200 rounded-md px-1 -mx-1 transition-all">${f.label}</span>
+      <span class="font-mono text-[11px] ${f.price?'text-slate-500':'text-emerald-400'}">${f.price?'+'+fmtKES(f.price):'incl.'}</span>
+    </label>`).join('');
+
+  $('#timelineGrid').innerHTML = TIMELINES.map((t,i) => `
+    <label class="timeline-card cursor-pointer">
+      <input type="radio" name="timeline" value="${t.id}" class="sr-only" ${i===1?'checked':''} />
+      <div class="rounded-xl border border-slate-700/80 bg-slate-950/60 p-4 text-center transition-all hover:border-emerald-400/40">
+        <p class="font-bold text-white text-sm">${t.label}</p>
+        <p class="font-mono text-[11px] text-cyan-300 mt-1">${t.sub}</p>
+      </div>
+    </label>`).join('');
+
+  $$('#briefForm input, #briefNotes').forEach(el => el.addEventListener('input', updateBrief));
+  $('#briefNotes').addEventListener('input', e => $('#notesCount').textContent = e.target.value.length);
+  updateBrief(); icons();
+}
+
+function currentBrief(){
+  const type = PROJECT_TYPES.find(t => t.id === ($('input[name="ptype"]:checked')?.value || 'landing'));
+  const feats = FEATURES.filter(f => $(`input[value="${f.id}"]:checked`));
+  const timeline = TIMELINES.find(t => t.id === ($('input[name="timeline"]:checked')?.value || 'standard'));
+  const notes = $('#briefNotes').value.trim();
+  const addons = feats.reduce((s,f)=>s+f.price,0);
+  const lo = (type.base[0] + addons) * timeline.mult;
+  const hi = (type.base[1] + addons) * timeline.mult;
+  return { type, feats, timeline, notes, lo, hi };
+}
+
+function buildMessage(b){
+  const lines = [
+    `Hello ${CONFIG.name}! I'd like to hire you for a website project.`,
+    ``,
+    `*Project Type:* ${b.type.label}`,
+    `*Key Features:*`,
+    ...(b.feats.length ? b.feats.map(f => `• ${f.label}`) : ['• (none selected yet)']),
+    `*Timeline:* ${b.timeline.label} (${b.timeline.sub})`,
+  ];
+  if (b.notes) lines.push(``, `*Project Notes:*`, b.notes);
+  lines.push(``, `Estimated range from your builder: ${fmtKES(b.lo)} – ${fmtKES(b.hi)}`, ``, `Please confirm the final quote. Thank you!`);
+  return lines.join('\n');
+}
+
+function updateBrief(){
+  const b = currentBrief();
+  $('#briefPreview').textContent = buildMessage(b);
+  $('#priceEstimate').textContent = `${fmtKES(b.lo)} – ${fmtKES(b.hi)}`;
+}
+
+/* ---------------- Terminal ---------------- */
+const termOutput = () => $('#termOutput');
+function termPrint(html, cls=''){
+  const d = document.createElement('div');
+  d.className = 'term-line ' + cls;
+  d.innerHTML = html;
+  termOutput().appendChild(d);
+  termOutput().scrollTop = termOutput().scrollHeight;
+}
+function termWelcome(){
+  termOutput().innerHTML = '';
+  termPrint(`<span class="text-emerald-300 font-bold">${esc(CONFIG.name)}_OS</span> <span class="text-slate-500">v2.0 — interactive terminal</span>`);
+  termPrint(`<span class="text-slate-500">Type</span> <span class="text-cyan-300">help</span> <span class="text-slate-500">to see available commands.</span>`);
+}
+const COMMANDS = {
+  help(){ termPrint(`<span class="text-emerald-300 font-bold">Available commands:</span>`);
+    [['projects','Go to GitHub projects'],['overview','Go to command center'],['about','About me & contact'],
+     ['stack','Jump to tech stack'],['contact','Jump to contact card'],['hire','Open WhatsApp project builder'],
+     ['whatsapp','Chat on WhatsApp'],['github','Open my GitHub profile'],['whoami','Who am I?'],
+     ['date','Show current date & time'],['clear','Clear the terminal']]
+    .forEach(([c,d]) => termPrint(`&nbsp;&nbsp;<span class="text-cyan-300">${c.padEnd(10,' ')}</span><span class="text-slate-400">${d}</span>`));
+  },
+  projects(){ showView('projects'); termPrint(`<span class="text-emerald-300">→ navigating to projects…</span>`); },
+  overview(){ showView('overview'); termPrint(`<span class="text-emerald-300">→ navigating to overview…</span>`); },
+  home(){ showView('overview'); termPrint(`<span class="text-emerald-300">→ navigating to overview…</span>`); },
+  about(){ showView('about'); termPrint(`<span class="text-emerald-300">→ opening about…</span>`); },
+  stack(){ showView('about'); setTimeout(()=> $('#skillsAnchor')?.scrollIntoView({behavior:'smooth'}), 80); termPrint(`<span class="text-emerald-300">→ jumping to tech stack…</span>`); },
+  contact(){ showView('about'); setTimeout(()=> $('#contactCard')?.scrollIntoView({behavior:'smooth'}), 80); termPrint(`<span class="text-emerald-300">→ jumping to contact…</span>`); },
+  hire(){ showView('hire'); termPrint(`<span class="text-emerald-300">→ opening project builder…</span>`); },
+  whatsapp(){ window.open(waLink(`Hello ${CONFIG.name}! I found your portfolio.`), '_blank'); termPrint(`<span class="text-emerald-300">→ opening WhatsApp…</span>`); },
+  github(){ window.open(`https://github.com/${CONFIG.githubUsername}`, '_blank'); termPrint(`<span class="text-emerald-300">→ opening GitHub…</span>`); },
+  whoami(){ termPrint(`<span class="text-white font-bold">${esc(CONFIG.name)}</span> <span class="text-slate-400">— ${esc(CONFIG.role)} · ${esc(CONFIG.city)}</span>`); },
+  date(){ termPrint(`<span class="text-slate-300">${new Date().toLocaleString()}</span>`); },
+  clear(){ termOutput().innerHTML=''; },
+};
+function runCommand(raw){
+  const cmd = raw.trim().toLowerCase();
+  termPrint(`<span class="text-emerald-400">➜ ~</span> <span class="text-white">${esc(raw)}</span>`);
+  if (!cmd) return;
+  if (cmd.startsWith('echo ')) { termPrint(`<span class="text-slate-300">${esc(raw.slice(5))}</span>`); return; }
+  const fn = COMMANDS[cmd.split(/\s+/)[0]];
+  if (fn) fn();
+  else termPrint(`<span class="text-rose-300">command not found:</span> <span class="text-slate-300">${esc(cmd)}</span> <span class="text-slate-500">— try</span> <span class="text-cyan-300">help</span>`);
+}
+function openTerminal(){
+  $('#terminalModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  if (!termOutput().children.length) termWelcome();
+  setTimeout(()=> $('#termInput').focus(), 40);
+}
+function closeTerminal(){
+  $('#terminalModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+/* ---------------- QR modal ---------------- */
+function openQR(){ $('#qrModal').classList.remove('hidden'); document.body.style.overflow='hidden'; }
+function closeQR(){ $('#qrModal').classList.add('hidden'); if ($('#terminalModal').classList.contains('hidden')) document.body.style.overflow=''; }
+
+/* ---------------- Init ---------------- */
+document.addEventListener('DOMContentLoaded', () => {
+  applyConfig();
+  tickClock(); setInterval(tickClock, 1000);
+  renderSkills(); renderBuilder();
+  loadRepos();
+
+  const start = (location.hash || '#overview').slice(1);
+  if (['overview','projects','about','hire'].includes(start)) showView(start, false);
+
+  $('#repoSearch').addEventListener('input', e => { filterState.query = e.target.value; renderRepos(); });
+  $('#repoRetry').addEventListener('click', loadRepos);
+
+  $$('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
+    const key = btn.dataset.copyBind;
+    copyText(CONFIG[key], key === 'email' ? 'Email' : 'Phone number');
+  }));
+
+  $('#sendWhatsAppBtn').addEventListener('click', () => {
+    const msg = buildMessage(currentBrief());
+    window.open(waLink(msg), '_blank');
+    toast('Opening WhatsApp with your brief…', 'message-circle');
+  });
+
+  ['resumeBtnSide','resumeBtnAbout'].forEach(id =>
+    document.getElementById(id)?.addEventListener('click', () => { toast('Preparing résumé for print / PDF…', 'file-down'); setTimeout(()=>window.print(), 350); }));
+  ['qrBtnSide','qrBtnAbout'].forEach(id =>
+    document.getElementById(id)?.addEventListener('click', openQR));
+  $$('[data-close-qr]').forEach(el => el.addEventListener('click', closeQR));
+
+  ['openTerminalBtn','openTerminalBtnMobile','heroTerminalBtn','footerTerminalBtn'].forEach(id =>
+    document.getElementById(id)?.addEventListener('click', openTerminal));
+  $$('[data-close-terminal]').forEach(el => el.addEventListener('click', closeTerminal));
+
+  $('#termChips').innerHTML = ['help','projects','stack','contact','whatsapp','github','clear']
+    .map(c => `<button class="term-chip font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-300 transition-colors" data-cmd="${c}">${c}</button>`).join('');
+  $$('.term-chip').forEach(ch => ch.addEventListener('click', () => { runCommand(ch.dataset.cmd); $('#termInput').focus(); }));
+
+  $('#termInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { runCommand(e.target.value); e.target.value=''; }
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      $('#terminalModal').classList.contains('hidden') ? openTerminal() : closeTerminal();
+    }
+    if (e.key === 'Escape') { closeTerminal(); closeQR(); }
+  });
+
+  icons();
+});
+</script>
+</body>
+</html>
