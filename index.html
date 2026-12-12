@@ -150,6 +150,39 @@
   @keyframes heroTermIn { to { opacity:1; transform:none; } }
   .hero-term-caret::after { content:'▋'; color:#34d399; animation: blink 1s steps(1) infinite; margin-left:2px; }
 
+  /* Command Center (inspo: dark teal orb + flowing lines + detail panel) */
+  .cc-shell {
+    background:
+      radial-gradient(900px 420px at 18% 0%, rgba(45,212,191,.10), transparent 60%),
+      radial-gradient(700px 380px at 95% 100%, rgba(34,211,238,.08), transparent 60%),
+      linear-gradient(165deg, rgba(10,22,28,.96), rgba(2,8,14,.94));
+    border: 1px solid rgba(94,234,212,.14);
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .cc-shell::before {
+    content:''; position:absolute; inset:0 0 auto 0; height:3px;
+    background: linear-gradient(90deg, transparent, #2dd4bf, #22d3ee, transparent); opacity:.9;
+  }
+  .cc-orb {
+    background: radial-gradient(circle at 35% 30%, #ccfbf1 0%, #5eead4 28%, #14b8a6 55%, #0f766e 78%, #042f2e 100%);
+    box-shadow: 0 0 44px rgba(45,212,191,.55), 0 0 110px rgba(45,212,191,.22), inset 0 0 22px rgba(255,255,255,.35);
+    animation: ccPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes ccPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  .cc-ring { animation: ccSpin 26s linear infinite; }
+  .cc-ring-rev { animation: ccSpinRev 38s linear infinite; }
+  @keyframes ccSpin { to { transform: rotate(360deg); } }
+  @keyframes ccSpinRev { to { transform: rotate(-360deg); } }
+  .cc-flow { stroke-dasharray: 5 7; animation: ccDash 1.4s linear infinite; }
+  @keyframes ccDash { to { stroke-dashoffset: -24; } }
+  .cc-node { transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+  .cc-node:hover, .cc-node.is-active { border-color: rgba(45,212,191,.65) !important; background: rgba(45,212,191,.10) !important; transform: translateX(3px); }
+  .cc-eq span { display:inline-block; width:3px; border-radius:2px; background: linear-gradient(180deg,#5eead4,#0d9488); animation: ccEq 1s ease-in-out infinite; }
+  @keyframes ccEq { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+  .cc-panel-in { animation: viewIn .35s cubic-bezier(.22,1,.36,1) both; }
+  .cc-ask { transition: border-color .2s ease, box-shadow .2s ease; }
+  .cc-ask:focus-within { border-color: rgba(45,212,191,.6); box-shadow: 0 0 0 3px rgba(45,212,191,.15); }
+
   /* Press-and-hold skill focus popup */
   .skill-tile { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .skill-tile:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
@@ -290,102 +323,115 @@
 <main class="relative z-10 lg:pl-72">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 lg:pt-10 pb-32 lg:pb-16">
 
-    <!-- ===== 1. OVERVIEW ===== -->
+    <!-- ===== 1. OVERVIEW / COMMAND CENTER ===== -->
     <section data-view="overview" class="view-enter">
-      <!-- Hero -->
-      <div class="hero-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+      <div class="cc-shell rounded-3xl relative overflow-hidden">
         <div class="hero-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-        <div class="absolute -top-28 -right-20 w-80 h-80 rounded-full bg-emerald-500/15 blur-[90px] pointer-events-none" aria-hidden="true"></div>
-        <div class="absolute -bottom-32 -left-16 w-72 h-72 rounded-full bg-cyan-500/10 blur-[90px] pointer-events-none" aria-hidden="true"></div>
 
-        <!-- Floating deco badges (desktop) -->
-        <div class="hero-float hidden xl:flex absolute top-16 right-10 items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-emerald-500/30 backdrop-blur font-mono text-[11px] text-emerald-300 shadow-glow pointer-events-none" style="--tilt:3deg" aria-hidden="true">
-          <i data-lucide="code-2" class="w-3.5 h-3.5"></i> clean code
+        <!-- Top bar -->
+        <div class="relative flex flex-wrap items-center gap-2 px-4 sm:px-6 pt-4">
+          <span class="inline-flex items-center gap-2 font-mono text-[11px] text-teal-200/90">
+            <i data-lucide="radar" class="w-4 h-4 text-teal-300"></i>
+            <span><span class="font-bold text-white" data-bind="name">Wesley Okoth</span> <span class="text-slate-500">/ Command Center</span></span>
+          </span>
+          <span class="ml-auto hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/70 border border-slate-700/70 font-mono text-[11px] text-slate-300">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-teal-300"></i>
+            <span id="heroClock">--:--:--</span><span class="text-slate-600">·</span><span id="heroDate"></span>
+          </span>
+          <button id="heroTerminalBtn" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/70 border border-slate-700/70 font-mono text-[11px] text-slate-300 hover:text-teal-200 hover:border-teal-400/50 transition-colors">
+            <i data-lucide="terminal" class="w-3.5 h-3.5 text-teal-300"></i> Terminal <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[9px]">Ctrl K</kbd>
+          </button>
         </div>
-        <div class="hero-float-slow hidden xl:flex absolute bottom-24 right-16 items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-cyan-500/30 backdrop-blur font-mono text-[11px] text-cyan-300 pointer-events-none" style="--tilt:-3deg" aria-hidden="true">
-          <i data-lucide="zap" class="w-3.5 h-3.5"></i> fast delivery
-        </div>
 
-        <div class="relative">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
-              <span class="pulse-dot w-2 h-2 rounded-full bg-emerald-400"></span>
-              System Online • Available for Freelance &amp; Web Projects
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/70 border border-slate-700/70 font-mono text-xs text-slate-300">
-              <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i>
-              <span id="heroClock">--:--:--</span>
-              <span class="text-slate-600">·</span>
-              <span id="heroDate"></span>
-            </span>
-          </div>
-
-          <div class="mt-7 grid lg:grid-cols-[1fr_320px] gap-8 items-center">
-            <div class="min-w-0">
-              <p class="font-mono text-xs sm:text-sm text-cyan-300/90">
-                <span class="text-emerald-400">$</span> whoami <span class="text-slate-500">--role</span>
-              </p>
-              <h1 class="mt-2 text-4xl sm:text-6xl font-black text-white leading-[1.05] tracking-tight">
-                <span class="hero-wave" aria-hidden="true">👋</span> Hi, I'm
-                <span class="hero-name" data-bind="name">Wesley Okoth</span><span class="hero-caret" aria-hidden="true"></span>
-              </h1>
-              <p class="mt-4 inline-flex flex-wrap items-center gap-2 text-base sm:text-lg font-semibold text-slate-100">
-                <span data-bind="role">Full-Stack Web Developer &amp; IT Specialist</span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-[11px] font-mono font-medium">
-                  <i data-lucide="map-pin" class="w-3 h-3"></i><span data-bind="city">Nakuru, Kenya</span>
-                </span>
-              </p>
-              <p class="mt-3 max-w-xl text-sm sm:text-base text-slate-400 leading-relaxed">
-                I build fast, modern websites and digital systems that help businesses grow — from landing pages and
-                e-commerce stores to custom web apps.
-              </p>
-
-              <div class="mt-5 flex flex-wrap gap-2">
-                <span class="hero-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/70 border border-slate-700/80 text-xs font-medium text-slate-200">
-                  <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-400"></i> Business Websites
-                </span>
-                <span class="hero-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/70 border border-slate-700/80 text-xs font-medium text-slate-200">
-                  <i data-lucide="shopping-cart" class="w-3.5 h-3.5 text-cyan-400"></i> E-Commerce &amp; M-Pesa
-                </span>
-                <span class="hero-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/70 border border-slate-700/80 text-xs font-medium text-slate-200">
-                  <i data-lucide="app-window" class="w-3.5 h-3.5 text-emerald-400"></i> Custom Web Apps
-                </span>
-                <span class="hero-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/70 border border-slate-700/80 text-xs font-medium text-slate-200">
-                  <i data-lucide="wrench" class="w-3.5 h-3.5 text-cyan-400"></i> IT Support
-                </span>
-              </div>
-
-              <div class="mt-7 flex flex-wrap gap-3 no-print">
-                <button data-goto="projects" class="hero-cta-primary inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 font-bold text-sm shadow-glow active:scale-[.98]">
-                  <i data-lucide="folder-git-2" class="w-4 h-4"></i> View Projects
-                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
-                <button data-goto="hire" class="hero-cta-ghost inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800/80 border border-slate-600/60 text-white font-semibold text-sm active:scale-[.98]">
-                  <i data-lucide="rocket" class="w-4 h-4 text-cyan-300"></i> Create a Website for Me
-                </button>
-                <button id="heroTerminalBtn" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-mono text-xs text-slate-400 hover:text-cyan-300 border border-dashed border-slate-700 hover:border-cyan-400/50 transition-colors">
-                  <i data-lucide="terminal" class="w-4 h-4"></i> try: <span class="text-cyan-300">help</span> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px]">Ctrl K</kbd>
-                </button>
-              </div>
+        <div class="relative grid lg:grid-cols-[1fr_340px] gap-0">
+          <!-- Left: orb network -->
+          <div class="relative px-4 sm:px-6 pt-6 pb-6 lg:pb-8 min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-400/10 border border-teal-400/30 text-teal-200 text-xs font-semibold">
+                <span class="pulse-dot w-2 h-2 rounded-full bg-teal-300"></span>
+                System Online • Available for Freelance &amp; Web Projects
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/70 border border-slate-700/70 font-mono text-xs text-slate-300 md:hidden">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-teal-300"></i>
+                <span id="heroClockM">--:--:--</span>
+              </span>
             </div>
 
-            <!-- Mini terminal (desktop) -->
-            <div class="hero-term hidden lg:block rounded-2xl border border-slate-700/80 bg-slate-950/90 overflow-hidden" aria-hidden="true">
-              <div class="flex items-center gap-2 px-3.5 py-2.5 bg-slate-900/90 border-b border-slate-800">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
-                <span class="ml-1.5 font-mono text-[10px] text-slate-500">wesley@nakuru: ~/portfolio</span>
+            <h1 class="mt-5 text-3xl sm:text-5xl font-black text-white leading-[1.08] tracking-tight">
+              <span class="hero-wave" aria-hidden="true">👋</span> Hi, I'm
+              <span class="hero-name" data-bind="name">Wesley Okoth</span><span class="hero-caret" aria-hidden="true"></span>
+            </h1>
+            <p class="mt-3 flex flex-wrap items-center gap-2 text-base sm:text-lg font-semibold text-slate-100">
+              <span data-bind="role">Full-Stack Web Developer &amp; IT Specialist</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-400/10 border border-teal-400/30 text-teal-200 text-[11px] font-mono font-medium">
+                <i data-lucide="map-pin" class="w-3 h-3"></i><span data-bind="city">Nakuru, Kenya</span>
+              </span>
+            </p>
+            <p class="mt-2.5 max-w-xl text-sm sm:text-base text-slate-400 leading-relaxed">
+              I build fast, modern websites and digital systems that help businesses grow — from landing pages and
+              e-commerce stores to custom web apps.
+            </p>
+
+            <!-- Orb + flowing lines + project nodes (desktop) -->
+            <div class="hidden lg:block relative mt-8 h-[340px]" aria-hidden="true">
+              <svg class="absolute inset-0 w-full h-full" viewBox="0 0 640 340" preserveAspectRatio="none" fill="none">
+                <path class="cc-flow" d="M150 170 C 260 60, 380 40, 520 34" stroke="rgba(94,234,212,.55)" stroke-width="1.4"/>
+                <path class="cc-flow" d="M150 170 C 270 105, 390 95, 520 102" stroke="rgba(94,234,212,.45)" stroke-width="1.4"/>
+                <path class="cc-flow" d="M150 170 C 280 170, 400 170, 520 170" stroke="rgba(94,234,212,.65)" stroke-width="1.6"/>
+                <path class="cc-flow" d="M150 170 C 270 235, 390 245, 520 238" stroke="rgba(94,234,212,.45)" stroke-width="1.4"/>
+                <path class="cc-flow" d="M150 170 C 260 280, 380 300, 520 306" stroke="rgba(94,234,212,.55)" stroke-width="1.4"/>
+              </svg>
+              <div class="absolute left-2 top-1/2 -translate-y-1/2 w-[150px] text-center">
+                <div class="relative w-[132px] h-[132px] mx-auto">
+                  <div class="cc-ring absolute inset-0 rounded-full border border-dashed border-teal-300/35"></div>
+                  <div class="cc-ring-rev absolute inset-3 rounded-full border border-teal-400/20"></div>
+                  <div class="cc-orb absolute inset-0 m-auto w-16 h-16 rounded-full"></div>
+                </div>
+                <p class="mt-3 font-mono text-[10px] leading-relaxed text-slate-400">WESLEY OKOTH<br><span class="text-teal-300/80">dev.core</span></p>
               </div>
-              <div class="px-4 py-3.5 font-mono text-[12px] leading-relaxed">
-                <p class="hero-term-line" style="animation-delay:.15s"><span class="text-emerald-400">➜ ~</span> <span class="text-slate-100">./build-something-great</span></p>
-                <p class="hero-term-line text-slate-400" style="animation-delay:.55s">✓ responsive &nbsp;✓ fast &nbsp;✓ SEO-ready</p>
-                <p class="hero-term-line" style="animation-delay:.95s"><span class="text-emerald-400">➜ ~</span> <span class="text-cyan-300">status</span></p>
-                <p class="hero-term-line text-slate-400" style="animation-delay:1.3s">● available for new projects</p>
-                <p class="hero-term-line hero-term-caret text-slate-500" style="animation-delay:1.65s">type <span class="text-cyan-300">help</span> + Ctrl K</p>
-              </div>
+              <div class="absolute right-0 top-0 w-[190px] space-y-2" id="ccNodes"></div>
+            </div>
+
+            <!-- Mobile / tablet project list -->
+            <div class="lg:hidden mt-6 space-y-2" id="ccNodesMobile"></div>
+
+            <div class="mt-7 flex flex-wrap gap-3 no-print">
+              <button data-goto="projects" class="hero-cta-primary inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-teal-300 to-emerald-400 hover:from-teal-200 hover:to-emerald-300 text-slate-950 font-bold text-sm shadow-glow active:scale-[.98]">
+                <i data-lucide="folder-git-2" class="w-4 h-4"></i> View Projects
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button data-goto="hire" class="hero-cta-ghost inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800/80 border border-slate-600/60 text-white font-semibold text-sm active:scale-[.98]">
+                <i data-lucide="rocket" class="w-4 h-4 text-cyan-300"></i> Create a Website for Me
+              </button>
             </div>
           </div>
+
+          <!-- Right: detail panel -->
+          <aside class="relative border-t lg:border-t-0 lg:border-l border-teal-400/10 bg-slate-950/40 backdrop-blur-sm px-4 sm:px-6 py-6" aria-label="Project detail panel">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-teal-300"></i>
+              <p class="font-mono text-[11px] uppercase tracking-widest text-teal-200/80">Featured Project</p>
+              <span class="ml-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Active
+              </span>
+            </div>
+            <div id="ccPanel" class="mt-4"></div>
+            <p class="mt-3 font-mono text-[10px] text-slate-600">tap a project node to preview it here</p>
+
+            <!-- Ask bar -->
+            <form id="ccAskForm" class="cc-ask mt-5 flex items-center gap-2 rounded-full bg-slate-900/80 border border-slate-700/80 pl-4 pr-1.5 py-1.5 no-print">
+              <i data-lucide="message-circle" class="w-4 h-4 text-teal-300 shrink-0"></i>
+              <input id="ccAskInput" type="text" placeholder="Ask me anything…" autocomplete="off"
+                class="flex-1 min-w-0 bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none" aria-label="Ask a question" />
+              <button type="submit" aria-label="Send via WhatsApp" class="w-9 h-9 rounded-full bg-teal-400 hover:bg-teal-300 text-slate-950 flex items-center justify-center shrink-0 active:scale-95 transition-all">
+                <i data-lucide="send-horizontal" class="w-4 h-4"></i>
+              </button>
+            </form>
+            <div class="mt-2.5 flex items-center gap-2 font-mono text-[10px] text-slate-500">
+              <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-teal-300"></span> My agent</span>
+              <span>·</span><span>replies on WhatsApp</span>
+            </div>
+          </aside>
         </div>
       </div>
 
@@ -985,7 +1031,7 @@ function applyConfig(){
 function tickClock(){
   const now = new Date();
   const t = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-  ['heroClock','topClock','sideClock'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; });
+  ['heroClock','heroClockM','topClock','sideClock'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; });
   $('#heroDate').textContent = now.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric', year:'numeric'});
 }
 
@@ -1089,6 +1135,85 @@ function renderFeatured(){
   $('#featuredGrid').innerHTML = top.length ? top.map(repoCard).join('')
     : '<p class="text-sm text-slate-500 font-mono md:col-span-3">No featured projects yet.</p>';
   icons();
+  renderCommandCenter();
+}
+
+/* Command Center: orb nodes + detail panel (inspo-style) */
+let ccSelected = null;
+function ccDemoUrl(r){
+  return UNFINISHED_REPOS.includes(r.name.toLowerCase()) ? '' : (r.homepage || LIVE_DEMOS[r.name.toLowerCase()] || '');
+}
+function ccNodeHTML(r, i){
+  const active = ccSelected && ccSelected.name === r.name;
+  return `<button type="button" data-cc-idx="${i}" class="cc-node ${active ? 'is-active' : ''} w-full text-left rounded-xl border border-slate-700/70 bg-slate-900/70 backdrop-blur px-3 py-2.5">
+    <span class="flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-teal-300 shrink-0"></span>
+      <span class="font-mono text-[11px] font-semibold text-slate-100 truncate">${esc(r.name)}</span>
+      <span class="ml-auto font-mono text-[10px] text-slate-500 shrink-0">${timeAgo(r.updated_at)}</span>
+    </span>
+    <span class="mt-1 flex items-center gap-2 pl-3.5 font-mono text-[9px] text-slate-500">
+      ${r.language ? `<span>${esc(r.language)}</span>` : ''}
+      ${r.private ? '<span class="text-violet-300/80">PRIVATE</span>' : ''}
+      ${UNFINISHED_REPOS.includes(r.name.toLowerCase()) ? '<span class="text-amber-300/90">UNFINISHED</span>' : ''}
+    </span>
+  </button>`;
+}
+function renderCommandCenter(){
+  const list = [...allRepos].sort((a,b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 5);
+  const desk = $('#ccNodes'), mob = $('#ccNodesMobile');
+  if (desk) desk.innerHTML = list.map(ccNodeHTML).join('');
+  if (mob) mob.innerHTML = list.map(ccNodeHTML).join('');
+  $$('[data-cc-idx]').forEach(btn => btn.addEventListener('click', () => {
+    const r = list[Number(btn.dataset.ccIdx)];
+    if (r) selectCommandProject(r);
+  }));
+  if (list.length && (!ccSelected || !list.some(r => r.name === ccSelected.name))) selectCommandProject(list[0], true);
+  icons();
+}
+function selectCommandProject(r, silent){
+  ccSelected = r;
+  $$('.cc-node').forEach((n, i) => n.classList.toggle('is-active', n.dataset.ccIdx === String(i) && n.textContent.includes(r.name)));
+  const demoUrl = ccDemoUrl(r);
+  const color = LANG_COLORS[r.language] || '#94a3b8';
+  const bars = [92, 78, 64, 45].map((h, i) => `<span style="height:${h}%; animation-delay:${i * 0.13}s"></span>`).join('');
+  $('#ccPanel').innerHTML = `
+    <div class="cc-panel-in">
+      <h3 class="text-lg font-bold text-white leading-snug break-words">${esc(r.name)}</h3>
+      <p class="mt-1.5 text-[13px] text-slate-400 leading-relaxed">${esc(r.description || 'No description provided.')}</p>
+      <div class="mt-4 rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
+        <div class="flex items-center justify-between">
+          <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Activity</p>
+          <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-teal-400/10 border border-teal-400/30 text-teal-200">${esc(r.language || 'Other')}</span>
+        </div>
+        <div class="mt-3 flex items-end justify-between gap-4">
+          <p class="text-3xl font-black text-white leading-none">${r.stargazers_count ?? 0}<span class="ml-1.5 align-middle font-mono text-[10px] font-medium text-slate-500">★ stars</span></p>
+          <div class="cc-eq flex items-end gap-[3px] h-9" aria-hidden="true">${bars}</div>
+        </div>
+        <div class="mt-3 flex items-center gap-4 font-mono text-[11px] text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${color}"></span>${esc(r.language || '—')}</span>
+          <span class="inline-flex items-center gap-1"><i data-lucide="git-fork" class="w-3.5 h-3.5 text-teal-300"></i>${r.forks_count ?? 0} forks</span>
+          <span class="inline-flex items-center gap-1 ml-auto"><i data-lucide="clock" class="w-3.5 h-3.5"></i>${timeAgo(r.updated_at)}</span>
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2.5 text-center">
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 py-3">
+          <p class="text-lg font-black text-white leading-none">${r.stargazers_count ?? 0}</p>
+          <p class="mt-1 font-mono text-[9px] uppercase tracking-widest text-slate-500">Stars</p>
+        </div>
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 py-3">
+          <p class="text-lg font-black text-white leading-none">${r.forks_count ?? 0}</p>
+          <p class="mt-1 font-mono text-[9px] uppercase tracking-widest text-slate-500">Forks</p>
+        </div>
+      </div>
+      <div class="mt-4 flex gap-2 no-print">
+        <a href="${esc(r.html_url)}" target="_blank" rel="noopener" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition-colors">
+          <i data-lucide="code-2" class="w-4 h-4"></i> View Source
+        </a>
+        ${demoUrl ? `<a href="${esc(demoUrl)}" target="_blank" rel="noopener" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs font-bold shadow-glow transition-colors"><i data-lucide="external-link" class="w-4 h-4"></i> Live Demo</a>` : ''}
+      </div>
+    </div>`;
+  icons();
+  if (!silent) $('#ccPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function updateStats(){
@@ -1388,6 +1513,17 @@ function closeTerminal(){
 /* ---------------- QR modal ---------------- */
 function openQR(){ $('#qrModal').classList.remove('hidden'); document.body.style.overflow='hidden'; }
 function closeQR(){ $('#qrModal').classList.add('hidden'); if ($('#terminalModal').classList.contains('hidden')) document.body.style.overflow=''; }
+
+/* Command Center ask bar -> WhatsApp */
+document.addEventListener('DOMContentLoaded', () => {
+  $('#ccAskForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = $('#ccAskInput').value.trim();
+    const msg = q ? `Hello ${CONFIG.name}! ${q}` : `Hello ${CONFIG.name}! I have a question about your work.`;
+    window.open(waLink(msg), '_blank');
+    toast('Opening WhatsApp…', 'message-circle');
+  });
+});
 
 /* ---------------- Init ---------------- */
 document.addEventListener('DOMContentLoaded', () => {
