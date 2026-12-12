@@ -119,6 +119,74 @@
     body { background:#fff; color:#000; }
     .glass { background:#fff; border:1px solid #ccc; }
   }
+
+  /* ===== v2 layout: top bar, bento, reactive fx ===== */
+  .topnav-btn { transition: all .2s ease; }
+  .topnav-btn.active {
+    background: linear-gradient(90deg, rgba(52,211,153,.18), rgba(163,230,53,.08));
+    border-color: rgba(52,211,153,.5) !important; color:#bbf7d0;
+    box-shadow: 0 0 18px rgba(52,211,153,.15) inset;
+  }
+  .bento-card { transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .3s ease, box-shadow .3s ease; }
+  .bento-card:hover { transform: translateY(-4px); border-color: rgba(52,211,153,.5); box-shadow: 0 16px 44px -14px rgba(52,211,153,.35); }
+  .reveal { opacity:0; transform: translateY(18px); transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1); }
+  .reveal.in { opacity:1; transform:none; }
+  #cursorGlow {
+    position:fixed; width:520px; height:520px; border-radius:9999px; pointer-events:none; z-index:1;
+    background: radial-gradient(circle, rgba(52,211,153,.09) 0%, rgba(163,230,53,.05) 35%, transparent 65%);
+    transform: translate(-50%,-50%); left:50%; top:20%; transition: opacity .4s ease;
+  }
+  .magnetic { transition: transform .25s cubic-bezier(.22,1,.36,1); will-change: transform; }
+  .cmdk-item.active { background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.5) !important; }
+  .sev-pill.active { background:#059669; border-color:#34d399; color:#ecfdf5; box-shadow:0 0 14px rgba(52,211,153,.35); }
+  .packet { animation: packetmove 2.6s linear infinite; }
+  @keyframes packetmove { from { offset-distance: 0%; opacity:0; } 12% { opacity:1; } 88% { opacity:1; } to { offset-distance: 100%; opacity:0; } }
+  .confetti-piece { position:fixed; z-index:80; pointer-events:none; border-radius:2px; }
+  .marquee-track { display:flex; gap:2.5rem; width:max-content; animation: marquee 26s linear infinite; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .float-slow { animation: floaty 5s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  /* ===== Web Dev page theme (scoped: this page only, still green) ===== */
+  section[data-view="webdev"] { --wd-accent:#2dd4bf; --wd-accent2:#5eead4; --wd-deep:#04211c; }
+  .wd-panel {
+    background: linear-gradient(160deg, rgba(4,33,28,.92), rgba(2,20,16,.85));
+    border: 1px solid rgba(45,212,191,.22);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .wd-panel:hover { border-color: rgba(45,212,191,.5); box-shadow: 0 16px 44px -14px rgba(45,212,191,.35); }
+  .wd-aurora { position:absolute; inset:0; overflow:hidden; pointer-events:none; border-radius: inherit; }
+  .wd-aurora::before, .wd-aurora::after {
+    content:''; position:absolute; width:55%; height:70%; border-radius:9999px; filter: blur(70px); opacity:.5;
+  }
+  .wd-aurora::before { background: rgba(45,212,191,.28); top:-30%; left:-10%; animation: wdDrift 11s ease-in-out infinite alternate; }
+  .wd-aurora::after { background: rgba(52,211,153,.22); bottom:-35%; right:-8%; animation: wdDrift 14s ease-in-out infinite alternate-reverse; }
+  @keyframes wdDrift { from { transform: translate(0,0) scale(1); } to { transform: translate(60px,30px) scale(1.15); } }
+  .wd-chip { background: rgba(4,33,28,.85); border:1px solid rgba(45,212,191,.3); color:#99f6e4; }
+  .wd-btn-active { background:#0d9488 !important; border-color:#2dd4bf !important; color:#f0fdfa !important; box-shadow:0 0 16px rgba(45,212,191,.4); }
+  #wdCanvas { display:block; width:100%; height:100%; cursor:grab; touch-action: pan-y; }
+  #wdCanvas:active { cursor:grabbing; }
+  .wd-range { -webkit-appearance:none; appearance:none; height:6px; border-radius:9999px; background:#134e4a; outline:none; }
+  .wd-range::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:9999px; background:#2dd4bf; border:2px solid #04211c; box-shadow:0 0 12px rgba(45,212,191,.6); cursor:pointer; }
+  .wd-range::-moz-range-thumb { width:18px; height:18px; border-radius:9999px; background:#2dd4bf; border:2px solid #04211c; cursor:pointer; }
+
+  /* CSS 3D carousel */
+  .wd-carousel-stage { perspective: 1200px; }
+  .wd-carousel { transform-style: preserve-3d; transition: transform .7s cubic-bezier(.22,1,.36,1); }
+  .wd-face {
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    border-radius:1rem; border:1px solid rgba(45,212,191,.35);
+    background: linear-gradient(160deg, rgba(4,33,28,.95), rgba(2,20,16,.9));
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.5rem; padding:1rem; text-align:center;
+  }
+  .wd-face.back { transform: rotateY(180deg); }
+
+  /* Flip cards */
+  .flip-card { perspective: 1000px; }
+  .flip-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition: transform .7s cubic-bezier(.22,1,.36,1); }
+  .flip-card:hover .flip-inner, .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:1rem; overflow:hidden; }
+  .flip-back { transform: rotateY(180deg); }
 </style>
 </head>
 
@@ -132,104 +200,51 @@
   <div class="absolute bottom-0 left-0 w-[360px] h-[360px] rounded-full bg-emerald-400/5 blur-[100px]"></div>
 </div>
 
-<!-- ============ SIDEBAR (desktop) ============ -->
-<aside class="hidden lg:flex fixed inset-y-0 left-0 w-72 z-40 flex-col border-r border-emerald-900/60 bg-[#03100a]/85 backdrop-blur-xl no-print">
-  <div class="p-6 pb-4">
-    <div class="flex items-center gap-3">
-      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-lime-500 flex items-center justify-center shadow-glow shrink-0">
-        <i data-lucide="shield-half" class="w-6 h-6 text-emerald-950"></i>
-      </div>
-      <div class="min-w-0">
-        <p class="font-mono font-bold text-white truncate">Fernandes Wambu</p>
-        <p class="text-[11px] font-mono text-emerald-400 truncate">personal · ops console</p>
-      </div>
-    </div>
-    <p class="mt-4 text-xs text-slate-400 leading-relaxed">Cybersecurity · Network Design · Web Development</p>
-  </div>
+<div id="cursorGlow" class="no-print" aria-hidden="true"></div>
 
-  <nav class="px-4 space-y-1.5" aria-label="Primary">
-    <button data-nav="overview" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60">
-      <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Overview
-      <span class="ml-auto font-mono text-[10px] text-slate-500">01</span>
-    </button>
-    <button data-nav="security" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60">
-      <i data-lucide="shield-check" class="w-5 h-5"></i> Cybersecurity
-      <span class="ml-auto font-mono text-[10px] text-slate-500">02</span>
-    </button>
-    <button data-nav="network" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60">
-      <i data-lucide="network" class="w-5 h-5"></i> Network Design
-      <span class="ml-auto font-mono text-[10px] text-slate-500">03</span>
-    </button>
-    <button data-nav="webdev" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60">
-      <i data-lucide="code-2" class="w-5 h-5"></i> Web Development
-      <span class="ml-auto font-mono text-[10px] text-slate-500">04</span>
-    </button>
-    <button data-nav="services" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60">
-      <i data-lucide="briefcase" class="w-5 h-5"></i> Services
-      <span class="ml-auto font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">HIRE</span>
-    </button>
-  </nav>
-
-  <div class="mt-auto p-4 space-y-3">
-    <div class="glass rounded-xl p-4">
-      <div class="flex items-center gap-2.5">
-        <span class="pulse-dot w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-        <p class="text-xs font-semibold text-emerald-300">All Systems Online</p>
-        <span class="ml-auto font-mono text-[10px] text-slate-500" id="sideClock">--:--:--</span>
-      </div>
-      <p class="mt-2 text-[11px] text-slate-400 leading-relaxed">Security posture, network health and dev pipeline at a glance.</p>
-      <div class="mt-3 grid grid-cols-3 gap-2 text-center">
-        <div class="rounded-lg bg-emerald-950/70 border border-emerald-800/60 py-2">
-          <p class="font-mono text-sm font-bold text-emerald-300" id="sidePosture">—</p>
-          <p class="font-mono text-[9px] uppercase tracking-wider text-slate-500">posture</p>
+<!-- ============ TOP BAR (all screens) ============ -->
+<header class="sticky top-0 z-40 border-b border-emerald-900/60 bg-[#03100a]/85 backdrop-blur-xl no-print">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 py-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-lime-500 flex items-center justify-center shadow-glow shrink-0 float-slow">
+          <i data-lucide="shield-half" class="w-5 h-5 text-emerald-950"></i>
         </div>
-        <div class="rounded-lg bg-emerald-950/70 border border-emerald-800/60 py-2">
-          <p class="font-mono text-sm font-bold text-lime-300" id="sideThreats">—</p>
-          <p class="font-mono text-[9px] uppercase tracking-wider text-slate-500">threats</p>
-        </div>
-        <div class="rounded-lg bg-emerald-950/70 border border-emerald-800/60 py-2">
-          <p class="font-mono text-sm font-bold text-emerald-300" id="sideUptime">—</p>
-          <p class="font-mono text-[9px] uppercase tracking-wider text-slate-500">uptime</p>
+        <div class="min-w-0">
+          <p class="font-mono font-bold text-white truncate leading-tight">Fernandes Wambu</p>
+          <p class="font-mono text-[10px] text-emerald-400 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ONLINE · <span id="topClock">--:--:--</span>
+          </p>
         </div>
       </div>
-    </div>
-    <div class="glass rounded-xl p-4 space-y-2.5">
-      <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Contact Fernandes</p>
-      <a href="mailto:fernandestrapstar@gmail.com" class="flex items-center gap-2.5 text-xs text-slate-300 hover:text-emerald-300 transition-colors min-w-0">
-        <i data-lucide="mail" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-        <span class="truncate">fernandestrapstar@gmail.com</span>
-      </a>
-      <a href="https://wa.me/254736637677" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-xs text-slate-300 hover:text-emerald-300 transition-colors">
-        <i data-lucide="message-circle" class="w-4 h-4 text-lime-400 shrink-0"></i>
-        <span>0736 637 677 · WhatsApp</span>
-      </a>
-      <a href="tel:+254736637677" class="flex items-center gap-2.5 text-xs text-slate-300 hover:text-emerald-300 transition-colors">
-        <i data-lucide="phone" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-        <span>+254 736 637 677</span>
-      </a>
-    </div>
-    <p class="text-center font-mono text-[10px] text-slate-600">© <span id="year"></span> Fernandes Wambu · v1.0</p>
-  </div>
-</aside>
 
-<!-- ============ MOBILE TOP BAR ============ -->
-<header class="lg:hidden sticky top-0 z-40 border-b border-emerald-900/60 bg-[#03100a]/85 backdrop-blur-xl no-print">
-  <div class="flex items-center gap-3 px-4 py-3">
-    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-400 to-lime-500 flex items-center justify-center shrink-0">
-      <i data-lucide="shield-half" class="w-5 h-5 text-emerald-950"></i>
-    </div>
-    <div class="min-w-0 flex-1">
-      <p class="font-mono font-bold text-sm text-white truncate">Fernandes Wambu</p>
-      <p class="font-mono text-[10px] text-emerald-400 flex items-center gap-1.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ONLINE · <span id="topClock">--:--:--</span>
-      </p>
+      <nav class="hidden lg:flex items-center gap-1.5 mx-auto" aria-label="Primary">
+        <button data-nav="overview" class="topnav-btn nav-btn active inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Overview</button>
+        <button data-nav="security" class="topnav-btn nav-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60"><i data-lucide="shield-check" class="w-4 h-4"></i>Cybersecurity</button>
+        <button data-nav="network" class="topnav-btn nav-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60"><i data-lucide="network" class="w-4 h-4"></i>Network Design</button>
+        <button data-nav="webdev" class="topnav-btn nav-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60"><i data-lucide="code-2" class="w-4 h-4"></i>Web Development</button>
+        <button data-nav="services" class="topnav-btn nav-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-transparent text-sm font-medium text-slate-300 hover:text-white hover:bg-emerald-950/60"><i data-lucide="briefcase" class="w-4 h-4"></i>Services<span class="font-mono text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">HIRE</span></button>
+      </nav>
+
+      <div class="ml-auto lg:ml-0 flex items-center gap-2 shrink-0">
+        <button id="openCmdkBtn" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-900/80 border border-emerald-800/70 text-xs text-slate-400 hover:border-emerald-400/50 hover:text-emerald-200 transition-colors" aria-label="Open command palette">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i><span class="hidden xl:inline">Search…</span>
+          <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-800 text-emerald-300">Ctrl K</kbd>
+        </button>
+        <a href="mailto:fernandestrapstar@gmail.com" class="hidden md:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-900/80 border border-emerald-800/70 text-xs font-medium text-slate-300 hover:border-emerald-400/50 hover:text-emerald-200 transition-colors" aria-label="Email Fernandes Wambu">
+          <i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-400"></i><span class="hidden xl:inline">fernandestrapstar@gmail.com</span><span class="xl:hidden">Email</span>
+        </a>
+        <a href="https://wa.me/254736637677" target="_blank" rel="noopener" class="magnetic inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-emerald-950 text-xs font-bold shadow-glow active:scale-[.97] transition-colors" aria-label="Chat on WhatsApp">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">0736 637 677</span><span class="sm:hidden">WhatsApp</span>
+        </a>
+      </div>
     </div>
   </div>
 </header>
 
 <!-- ============ MAIN ============ -->
-<main class="relative z-10 lg:pl-72">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 lg:pt-10 pb-32 lg:pb-16">
+<main class="relative z-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-8 pb-32 lg:pb-16">
 
     <!-- ===== 1. OVERVIEW ===== -->
     <section data-view="overview" class="view-enter">
@@ -261,7 +276,7 @@
           </p>
 
           <div class="mt-7 flex flex-wrap gap-3 no-print">
-            <button data-goto="security" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-sm shadow-glow active:scale-[.98] transition-all">
+            <button data-goto="security" class="magnetic inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-sm shadow-glow active:scale-[.98] transition-all">
               <i data-lucide="shield-check" class="w-4 h-4"></i> Security Ops
             </button>
             <button data-goto="network" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-emerald-700/60 text-white font-semibold text-sm active:scale-[.98] transition-all">
@@ -279,9 +294,9 @@
         </div>
       </div>
 
-      <!-- Three pillars -->
+      <!-- Bento grid: pillars + live stats + activity -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-        <button data-goto="security" class="glass glass-hover tilt-card relative rounded-2xl p-6 text-left group">
+        <button data-goto="security" class="glass bento-card tilt-card reveal relative rounded-2xl p-6 text-left group overflow-hidden">
           <span class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
             <i data-lucide="shield-check" class="w-6 h-6 text-emerald-300"></i>
           </span>
@@ -289,7 +304,7 @@
           <p class="mt-1.5 text-sm text-slate-400 leading-relaxed">Threat monitoring, hardening checklists and posture scoring.</p>
           <p class="mt-4 font-mono text-xs text-emerald-300 inline-flex items-center gap-1.5">Open SOC <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i></p>
         </button>
-        <button data-goto="network" class="glass glass-hover tilt-card relative rounded-2xl p-6 text-left group">
+        <button data-goto="network" class="glass bento-card tilt-card reveal relative rounded-2xl p-6 text-left group overflow-hidden">
           <span class="w-12 h-12 rounded-xl bg-lime-500/10 border border-lime-500/30 flex items-center justify-center">
             <i data-lucide="network" class="w-6 h-6 text-lime-300"></i>
           </span>
@@ -297,7 +312,7 @@
           <p class="mt-1.5 text-sm text-slate-400 leading-relaxed">Interactive topology map and a subnet calculator.</p>
           <p class="mt-4 font-mono text-xs text-lime-300 inline-flex items-center gap-1.5">Open designer <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i></p>
         </button>
-        <button data-goto="webdev" class="glass glass-hover tilt-card relative rounded-2xl p-6 text-left group">
+        <button data-goto="webdev" class="glass bento-card tilt-card reveal relative rounded-2xl p-6 text-left group overflow-hidden">
           <span class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
             <i data-lucide="code-2" class="w-6 h-6 text-emerald-300"></i>
           </span>
@@ -308,8 +323,8 @@
       </div>
 
       <!-- Quick stats -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-        <div class="glass glass-hover tilt-card relative rounded-2xl p-5">
+      <div class="grid grid-cols-2 gap-4 md:col-span-2">
+        <div class="glass bento-card tilt-card reveal relative rounded-2xl p-5 overflow-hidden">
           <div class="flex items-center justify-between">
             <p class="font-mono text-[11px] uppercase tracking-widest text-slate-500">Security Posture</p>
             <i data-lucide="shield" class="w-4 h-4 text-emerald-400"></i>
@@ -317,7 +332,7 @@
           <p class="mt-2 text-3xl font-black text-white" id="statPosture">—</p>
           <p class="mt-1 text-xs text-slate-500 font-mono" id="statPostureSub">from hardening checklist</p>
         </div>
-        <div class="glass glass-hover tilt-card relative rounded-2xl p-5">
+        <div class="glass bento-card tilt-card reveal relative rounded-2xl p-5 overflow-hidden">
           <div class="flex items-center justify-between">
             <p class="font-mono text-[11px] uppercase tracking-widest text-slate-500">Threats Blocked</p>
             <i data-lucide="bug" class="w-4 h-4 text-lime-400"></i>
@@ -325,7 +340,7 @@
           <p class="mt-2 text-3xl font-black text-white" id="statThreats">—</p>
           <p class="mt-1 text-xs text-slate-500 font-mono">simulated feed · 24h</p>
         </div>
-        <div class="glass glass-hover tilt-card relative rounded-2xl p-5">
+        <div class="glass bento-card tilt-card reveal relative rounded-2xl p-5 overflow-hidden">
           <div class="flex items-center justify-between">
             <p class="font-mono text-[11px] uppercase tracking-widest text-slate-500">Network Nodes</p>
             <i data-lucide="network" class="w-4 h-4 text-emerald-400"></i>
@@ -333,7 +348,7 @@
           <p class="mt-2 text-3xl font-black text-white" id="statNodes">—</p>
           <p class="mt-1 text-xs text-slate-500 font-mono">in reference topology</p>
         </div>
-        <div class="glass glass-hover tilt-card relative rounded-2xl p-5">
+        <div class="glass bento-card tilt-card reveal relative rounded-2xl p-5 overflow-hidden">
           <div class="flex items-center justify-between">
             <p class="font-mono text-[11px] uppercase tracking-widest text-slate-500">Uptime</p>
             <i data-lucide="activity" class="w-4 h-4 text-lime-400"></i>
@@ -343,8 +358,8 @@
         </div>
       </div>
 
-      <!-- Live activity -->
-      <div class="glass rounded-2xl p-5 sm:p-6 mt-4">
+      <!-- Live activity (bento cell) -->
+      <div class="glass bento-card reveal relative rounded-2xl p-5 sm:p-6 overflow-hidden md:row-span-2">
         <div class="flex flex-wrap items-center gap-2 justify-between">
           <h3 class="font-bold text-white flex items-center gap-2">
             <i data-lucide="radar" class="w-5 h-5 text-emerald-400"></i> Live Activity Feed
@@ -393,9 +408,14 @@
       <!-- Threat feed + services -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
         <div class="glass rounded-2xl p-6 lg:col-span-2">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center gap-2 justify-between">
             <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="radar" class="w-5 h-5 text-lime-400"></i> Threat Feed</h3>
-            <span class="font-mono text-[11px] text-slate-500">simulated · refreshes live</span>
+            <div class="flex items-center gap-1.5 no-print" role="group" aria-label="Filter threats by severity">
+              <button class="sev-pill active px-3 py-1.5 rounded-full border border-emerald-800 bg-slate-900/70 text-[11px] font-semibold text-slate-300 transition-all" data-sev="all">All</button>
+              <button class="sev-pill px-3 py-1.5 rounded-full border border-emerald-800 bg-slate-900/70 text-[11px] font-semibold text-slate-300 transition-all" data-sev="high">High</button>
+              <button class="sev-pill px-3 py-1.5 rounded-full border border-emerald-800 bg-slate-900/70 text-[11px] font-semibold text-slate-300 transition-all" data-sev="medium">Medium</button>
+              <button class="sev-pill px-3 py-1.5 rounded-full border border-emerald-800 bg-slate-900/70 text-[11px] font-semibold text-slate-300 transition-all" data-sev="low">Low</button>
+            </div>
           </div>
           <ul id="threatFeed" class="mt-4 space-y-2.5" aria-live="polite"></ul>
         </div>
@@ -480,26 +500,88 @@
 
     <!-- ===== 4. WEB DEVELOPMENT ===== -->
     <section data-view="webdev" class="hidden">
-      <p class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">// web development</p>
-      <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Web Development</h2>
-      <p class="text-sm text-slate-400 mt-2 max-w-2xl">Fast, secure, responsive websites and web apps — built with the same hardening mindset as the security console.</p>
+      <div class="wd-panel relative overflow-hidden rounded-3xl p-6 sm:p-8">
+        <div class="wd-aurora" aria-hidden="true"></div>
+        <div class="relative">
+          <p class="font-mono text-[11px] uppercase tracking-widest text-teal-300">// web development · mint lab</p>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Web Development</h2>
+          <p class="text-sm text-teal-100/70 mt-2 max-w-2xl">Fast, secure, responsive websites and web apps — built with the same hardening mindset as the security console. This page runs its own mint-green lab: spin the 3D playground, ride the carousel, flip the project cards.</p>
+        </div>
+      </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6" id="skillsGrid"></div>
+      <!-- 3D playground -->
+      <div class="wd-panel bento-card reveal relative rounded-2xl mt-4 overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 justify-between px-5 pt-5">
+          <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="box" class="w-5 h-5 text-teal-300"></i> 3D Playground</h3>
+          <span class="font-mono text-[11px] text-teal-200/50">drag to spin · scroll to zoom</span>
+        </div>
+        <div id="wdStage" class="relative h-72 sm:h-80" style="perspective:900px">
+          <canvas id="wdCanvas" aria-label="Interactive 3D shape playground"></canvas>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 px-5 pb-5 no-print">
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Choose 3D shape">
+            <button class="wd-shape-btn wd-btn-active px-3.5 py-2 rounded-full border border-teal-800 bg-[#04211c]/80 text-xs font-semibold text-teal-100 transition-all" data-shape="cube">Cube</button>
+            <button class="wd-shape-btn px-3.5 py-2 rounded-full border border-teal-800 bg-[#04211c]/80 text-xs font-semibold text-teal-100 transition-all" data-shape="sphere">Sphere</button>
+            <button class="wd-shape-btn px-3.5 py-2 rounded-full border border-teal-800 bg-[#04211c]/80 text-xs font-semibold text-teal-100 transition-all" data-shape="torus">Torus</button>
+            <button class="wd-shape-btn px-3.5 py-2 rounded-full border border-teal-800 bg-[#04211c]/80 text-xs font-semibold text-teal-100 transition-all" data-shape="cone">Cone</button>
+            <button class="wd-shape-btn px-3.5 py-2 rounded-full border border-teal-800 bg-[#04211c]/80 text-xs font-semibold text-teal-100 transition-all" data-shape="icosa">Gem</button>
+          </div>
+          <label class="ml-auto flex items-center gap-2.5 font-mono text-[11px] text-teal-200/70">
+            spin <input id="wdSpeed" type="range" min="0" max="100" value="35" class="wd-range w-28 sm:w-36" aria-label="Rotation speed" />
+          </label>
+          <label class="flex items-center gap-2 font-mono text-[11px] text-teal-200/70">
+            <input id="wdWire" type="checkbox" class="accent-teal-400 w-4 h-4" /> wireframe
+          </label>
+        </div>
+      </div>
+
+      <!-- 3D carousel -->
+      <div class="wd-panel bento-card reveal relative rounded-2xl mt-4 p-5 sm:p-6 overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 justify-between">
+          <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="rotate-3d" class="w-5 h-5 text-teal-300"></i> Stack Carousel</h3>
+          <div class="flex items-center gap-1.5 no-print">
+            <button id="wdPrev" class="w-9 h-9 rounded-full border border-teal-800 bg-[#04211c]/80 text-teal-200 flex items-center justify-center hover:border-teal-400/60 active:scale-95 transition" aria-label="Previous"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <button id="wdNext" class="w-9 h-9 rounded-full border border-teal-800 bg-[#04211c]/80 text-teal-200 flex items-center justify-center hover:border-teal-400/60 active:scale-95 transition" aria-label="Next"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <p class="font-mono text-[11px] text-teal-200/50 mt-1">drag to spin the ring · click a card to flip it</p>
+        <div class="wd-carousel-stage relative h-56 sm:h-64 mt-2 overflow-hidden" id="wdCarouselStage">
+          <div id="wdCarousel" class="wd-carousel absolute left-1/2 top-1/2 w-44 h-52 sm:w-52 sm:h-60" style="margin-left:-88px;margin-top:-104px"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4" id="skillsGrid"></div>
 
       <div class="flex items-end justify-between mt-10 mb-4">
         <div>
-          <p class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">// shipped</p>
+          <p class="font-mono text-[11px] uppercase tracking-widest text-teal-300">// shipped · hover or tap to flip</p>
           <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">Featured Builds</h3>
         </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="projectGrid"></div>
 
-      <div class="glass rounded-2xl p-6 mt-4">
-        <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i> Secure-by-Default Web</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 text-sm text-slate-400">
-          <p class="flex gap-2.5"><i data-lucide="lock" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>HTTPS everywhere, secure headers &amp; hardened hosting.</p>
-          <p class="flex gap-2.5"><i data-lucide="key-round" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>Auth, sessions and input validation done properly.</p>
-          <p class="flex gap-2.5"><i data-lucide="gauge" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>Performance budgets — fast on real Kenyan networks.</p>
+      <!-- Live code playground -->
+      <div class="wd-panel bento-card reveal relative rounded-2xl mt-4 p-5 sm:p-6 overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 justify-between">
+          <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="code-2" class="w-5 h-5 text-teal-300"></i> Live Code Playground</h3>
+          <div class="flex items-center gap-2 no-print">
+            <button id="wdRunBtn" class="magnetic inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-teal-500 hover:bg-teal-400 text-teal-950 text-xs font-bold shadow-glow active:scale-[.97] transition-colors"><i data-lucide="play" class="w-3.5 h-3.5"></i> Run</button>
+            <button id="wdResetBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#04211c]/80 border border-teal-800 text-teal-100 text-xs font-semibold hover:border-teal-400/60 active:scale-[.97] transition-all"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <p class="font-mono text-[11px] text-teal-200/50 mt-1">edit the JS, hit Run — output appears below (sandboxed)</p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+          <textarea id="wdCode" rows="9" spellcheck="false" class="w-full bg-[#02120f]/90 border border-teal-900 rounded-xl px-4 py-3 font-mono text-[13px] leading-relaxed text-teal-50 focus:outline-none focus:border-teal-400/60 focus:ring-2 focus:ring-teal-500/20 transition resize-y" aria-label="JavaScript playground code"></textarea>
+          <div class="rounded-xl bg-[#02120f]/90 border border-teal-900 p-4 font-mono text-[13px] leading-relaxed text-teal-100/90 whitespace-pre-wrap break-words min-h-[180px]" id="wdOutput" aria-live="polite">// output will appear here…</div>
+        </div>
+      </div>
+
+      <div class="wd-panel bento-card reveal relative rounded-2xl p-6 mt-4 overflow-hidden">
+        <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-teal-300"></i> Secure-by-Default Web</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 text-sm text-teal-100/70">
+          <p class="flex gap-2.5"><i data-lucide="lock" class="w-4 h-4 text-teal-300 shrink-0 mt-0.5"></i>HTTPS everywhere, secure headers &amp; hardened hosting.</p>
+          <p class="flex gap-2.5"><i data-lucide="key-round" class="w-4 h-4 text-teal-300 shrink-0 mt-0.5"></i>Auth, sessions and input validation done properly.</p>
+          <p class="flex gap-2.5"><i data-lucide="gauge" class="w-4 h-4 text-teal-300 shrink-0 mt-0.5"></i>Performance budgets — fast on real Kenyan networks.</p>
         </div>
       </div>
     </section>
@@ -579,7 +661,15 @@
       </div>
     </section>
 
-    <footer class="mt-14 pt-6 border-t border-emerald-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 no-print">
+    
+      <div class="mt-10 overflow-hidden rounded-2xl border border-emerald-900/70 bg-[#03100a]/60 py-3 no-print" aria-hidden="true">
+        <div class="marquee-track font-mono text-[11px] uppercase tracking-widest text-emerald-500/80">
+          <span>Cybersecurity</span><span>·</span><span>Network Design</span><span>·</span><span>Web Development</span><span>·</span><span>Hardening</span><span>·</span><span>Topology</span><span>·</span><span>Subnets</span><span>·</span><span>HTTPS</span><span>·</span><span>VPN</span><span>·</span>
+          <span>Cybersecurity</span><span>·</span><span>Network Design</span><span>·</span><span>Web Development</span><span>·</span><span>Hardening</span><span>·</span><span>Topology</span><span>·</span><span>Subnets</span><span>·</span><span>HTTPS</span><span>·</span><span>VPN</span><span>·</span>
+        </div>
+      </div>
+
+    <footer class="mt-10 pt-6 border-t border-emerald-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 no-print">
       <p class="font-mono">© <span id="year2"></span> Fernandes Wambu · Cybersecurity · Network Design · Web Development</p>
       <p class="font-mono inline-flex items-center gap-1.5"><i data-lucide="leaf" class="w-3.5 h-3.5 text-emerald-400"></i> green theme · single-file build</p>
     </footer>
@@ -611,6 +701,22 @@
     </button>
   </div>
 </nav>
+
+
+<!-- ============ COMMAND PALETTE (Ctrl+K) ============ -->
+<div id="cmdkModal" class="hidden fixed inset-0 z-[65] no-print" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="absolute inset-0 bg-[#02120a]/80 backdrop-blur-sm" data-close-cmdk></div>
+  <div class="modal-panel relative max-w-lg mx-auto mt-[12vh] mx-4 sm:mx-auto glass rounded-2xl overflow-hidden shadow-glow">
+    <div class="flex items-center gap-3 px-4 py-3.5 border-b border-emerald-900/70">
+      <i data-lucide="search" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+      <input id="cmdkInput" type="text" autocomplete="off" spellcheck="false" placeholder="Jump to a section, run an action…"
+        class="flex-1 bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none" aria-label="Command search" />
+      <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-800 text-emerald-300 shrink-0">ESC</kbd>
+    </div>
+    <div id="cmdkList" class="p-2 max-h-[46vh] overflow-y-auto"></div>
+    <p class="px-4 py-2.5 border-t border-emerald-900/70 font-mono text-[10px] text-slate-500">↑↓ navigate · Enter select · Esc close</p>
+  </div>
+</div>
 
 <!-- Toasts -->
 <div id="toastWrap" class="fixed z-[70] top-4 right-4 space-y-2 pointer-events-none no-print" aria-live="polite"></div>
@@ -746,11 +852,48 @@ function waLink(message){
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 
+
+/* ---------------- Reactive fx helpers ---------------- */
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animateCount(el, to, suffix = ''){
+  if (!el) return;
+  if (reducedMotion()) { el.textContent = to + suffix; return; }
+  const from = parseInt(el.textContent, 10) || 0;
+  const start = performance.now(), dur = 700;
+  (function step(t){
+    const k = Math.min(1, (t - start) / dur);
+    const eased = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (to - from) * eased) + suffix;
+    if (k < 1) requestAnimationFrame(step);
+  })(start);
+}
+function confettiBurst(){
+  if (reducedMotion()) return;
+  const colors = ['#34d399', '#a3e635', '#6ee7b7', '#bbf7d0', '#059669'];
+  for (let i = 0; i < 70; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const size = 5 + Math.random() * 6;
+    el.style.width = size + 'px'; el.style.height = size * 0.6 + 'px';
+    el.style.background = colors[i % colors.length];
+    el.style.left = '50%'; el.style.top = '38%';
+    document.body.appendChild(el);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 120 + Math.random() * 260;
+    const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 90;
+    const rot = (Math.random() - 0.5) * 720;
+    el.animate([
+      { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy + 260}px) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: 1100 + Math.random() * 700, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => el.remove();
+  }
+}
+
 /* ---------------- Clock ---------------- */
 function tickClock(){
   const now = new Date();
   const t = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-  ['heroClock','topClock','sideClock'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; });
+  ['heroClock','topClock'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; });
   $('#heroDate').textContent = now.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric', year:'numeric'});
 }
 
@@ -764,7 +907,7 @@ function showView(name){
   $$('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
   history.replaceState(null, '', '#' + name);
   window.scrollTo({top:0, behavior:'smooth'});
-  if (name === 'webdev') animateSkillBars();
+  if (name === 'webdev') { animateSkillBars(); initWebDev3D(); initWebDevCarousel(); initWebDevPlayground(); }
 }
 document.addEventListener('click', e => {
   const nav = e.target.closest('[data-nav]');
@@ -822,11 +965,15 @@ function updatePosture(){
   const C = 326.7;
   $('#postureRing').style.strokeDashoffset = C - C * pct / 100;
   $('#postureRing').style.stroke = pct >= 75 ? '#34d399' : pct >= 40 ? '#a3e635' : '#fbbf24';
-  $('#postureScore').textContent = pct + '%';
+  animateCount($('#postureScore'), pct, '%');
   $('#postureLabel').textContent = pct >= 90 ? 'Excellent — hardened' : pct >= 60 ? 'Strong posture' : pct >= 30 ? 'In progress' : 'Getting started';
   $('#postureSub').textContent = `${done} of ${CHECKLIST.length} controls complete`;
-  $('#statPosture').textContent = pct + '%';
-  $('#sidePosture').textContent = pct + '%';
+  animateCount($('#statPosture'), pct, '%');
+  if (pct === 100 && updatePosture._was !== 100) {
+    confettiBurst();
+    toast('100% posture — fully hardened!', 'party-popper');
+  }
+  updatePosture._was = pct;
 }
 
 /* ---------------- Feeds ---------------- */
@@ -840,6 +987,7 @@ function pushThreat(){
   const t = THREAT_POOL[Math.floor(Math.random() * THREAT_POOL.length)];
   threatsBlocked += t.sev === 'high' ? 3 : t.sev === 'medium' ? 2 : 1;
   const li = document.createElement('li');
+  li.dataset.sev = t.sev;
   li.className = 'feed-in flex items-center gap-3 rounded-xl bg-[#03100a]/70 border border-emerald-900/70 px-3.5 py-3';
   li.innerHTML = `
     <span class="w-9 h-9 rounded-lg border ${SEV[t.sev]} flex items-center justify-center shrink-0"><i data-lucide="${t.icon}" class="w-4 h-4"></i></span>
@@ -849,9 +997,15 @@ function pushThreat(){
   const feed = $('#threatFeed');
   feed.prepend(li);
   while (feed.children.length > 6) feed.lastChild.remove();
-  $('#statThreats').textContent = threatsBlocked;
-  $('#sideThreats').textContent = threatsBlocked;
+  animateCount($('#statThreats'), threatsBlocked);
+  applyThreatFilter();
   icons();
+}
+let threatFilter = 'all';
+function applyThreatFilter(){
+  $$('#threatFeed li').forEach(li => {
+    li.style.display = (threatFilter === 'all' || li.dataset.sev === threatFilter) ? '' : 'none';
+  });
 }
 function pushActivity(){
   const a = ACTIVITY_POOL[Math.floor(Math.random() * ACTIVITY_POOL.length)];
@@ -870,9 +1024,11 @@ function pushActivity(){
 /* ---------------- Network: topology ---------------- */
 function renderTopology(){
   const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
-  const links = LINKS.map(([a,b]) => {
+  const links = LINKS.map(([a,b], i) => {
     const A = byId[a], B = byId[b];
-    return `<line class="topo-link" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#34d399" stroke-width="2" opacity="0.55"/>`;
+    const path = `M ${A.x} ${A.y} L ${B.x} ${B.y}`;
+    return `<path d="${path}" fill="none" stroke="#34d399" stroke-width="2" opacity="0.55" class="topo-link"/>
+      <circle class="packet" r="3.5" fill="#a3e635" style="offset-path: path('${path}'); animation-delay: ${(i * 0.45).toFixed(2)}s"/>`;
   }).join('');
   const nodes = NODES.map(n => `
     <g class="topo-node" data-node="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}">
@@ -966,13 +1122,11 @@ function runCalc(){
 
 /* ---------------- Web dev: skills + projects ---------------- */
 function renderSkills(){
-  const bar = c => c === 'lime'
-    ? 'bg-gradient-to-r from-lime-400 to-emerald-400'
-    : 'bg-gradient-to-r from-emerald-400 to-lime-300';
+  const bar = c => 'bg-gradient-to-r from-teal-400 to-emerald-300';
   $('#skillsGrid').innerHTML = SKILLS.map(cat => `
-    <div class="glass glass-hover tilt-card relative rounded-2xl p-5">
+    <div class="wd-panel bento-card tilt-card reveal relative rounded-2xl p-5 overflow-hidden">
       <h4 class="font-bold text-white flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-lg ${cat.color==='lime'?'bg-lime-500/10 border-lime-500/25 text-lime-300':'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'} border flex items-center justify-center">
+        <span class="w-9 h-9 rounded-lg bg-teal-500/10 border border-teal-500/30 text-teal-300 border flex items-center justify-center">
           <i data-lucide="${cat.icon}" class="w-4.5 h-4.5"></i>
         </span>${esc(cat.title)}
       </h4>
@@ -983,7 +1137,7 @@ function renderSkills(){
               <span class="text-slate-300 font-medium">${esc(name)}</span>
               <span class="font-mono text-slate-500">${pct}%</span>
             </div>
-            <div class="h-1.5 rounded-full bg-emerald-950 overflow-hidden">
+            <div class="h-1.5 rounded-full bg-teal-950 overflow-hidden">
               <div class="skill-bar h-full rounded-full ${bar(cat.color)}" data-w="${pct}" style="width:0%"></div>
             </div>
           </div>`).join('')}
@@ -997,17 +1151,33 @@ function animateSkillBars(){
 }
 function renderProjects(){
   $('#projectGrid').innerHTML = PROJECTS.map(p => `
-    <article class="glass glass-hover tilt-card relative rounded-2xl p-5 flex flex-col overflow-hidden">
-      <span class="tilt-lift w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center">
-        <i data-lucide="${p.icon}" class="w-5 h-5 text-emerald-300"></i>
-      </span>
-      <h4 class="mt-4 font-bold text-white">${esc(p.name)}</h4>
-      <p class="mt-1.5 text-sm text-slate-400 leading-relaxed flex-1">${esc(p.desc)}</p>
-      <div class="mt-4 flex flex-wrap gap-1.5">
-        ${p.tags.map(t => `<span class="font-mono text-[10px] px-2 py-1 rounded-full bg-emerald-950/80 border border-emerald-800/70 text-emerald-300">${esc(t)}</span>`).join('')}
+    <div class="flip-card h-56 cursor-pointer" tabindex="0" role="button" aria-label="${esc(p.name)} — activate to flip">
+      <div class="flip-inner">
+        <article class="flip-face wd-panel p-5 flex flex-col">
+          <span class="w-11 h-11 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="${p.icon}" class="w-5 h-5 text-teal-300"></i>
+          </span>
+          <h4 class="mt-4 font-bold text-white">${esc(p.name)}</h4>
+          <p class="mt-1.5 text-sm text-teal-100/70 leading-relaxed flex-1">${esc(p.desc)}</p>
+          <p class="mt-3 font-mono text-[10px] text-teal-300/70 inline-flex items-center gap-1.5"><i data-lucide="rotate-3d" class="w-3.5 h-3.5"></i> hover / tap to flip</p>
+        </article>
+        <article class="flip-face flip-back wd-panel p-5 flex flex-col">
+          <p class="font-mono text-[10px] uppercase tracking-widest text-teal-300">// stack</p>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            ${p.tags.map(t => `<span class="wd-chip font-mono text-[10px] px-2 py-1 rounded-full">${esc(t)}</span>`).join('')}
+          </div>
+          <p class="mt-4 text-sm text-teal-100/70 leading-relaxed flex-1">Built secure-by-default: HTTPS, hardened hosting and validated inputs.</p>
+          <button data-goto="services" class="mt-3 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-teal-950 text-xs font-bold active:scale-[.98] transition-all no-print">
+            <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> I want one like this
+          </button>
+        </article>
       </div>
-    </article>`).join('');
+    </div>`).join('');
   icons();
+  $$('#projectGrid .flip-card').forEach(card => {
+    card.addEventListener('click', e => { if (!e.target.closest('button')) card.classList.toggle('flipped'); });
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.toggle('flipped'); } });
+  });
 }
 
 /* ---------------- Services builder ---------------- */
@@ -1277,10 +1447,320 @@ function initTiltCards(){
   });
 }
 
+
+/* ---------------- Reactive interactions ---------------- */
+function initReveal(){
+  const els = $$('.reveal');
+  if (!('IntersectionObserver' in window) || reducedMotion()) { els.forEach(el => el.classList.add('in')); return; }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach((en, i) => {
+      if (en.isIntersecting) {
+        en.target.style.transitionDelay = (i * 70) + 'ms';
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(el => io.observe(el));
+}
+function initCursorGlow(){
+  const glow = $('#cursorGlow');
+  if (!glow || reducedMotion() || !window.matchMedia('(hover: hover)').matches) return;
+  let raf = null, x = innerWidth / 2, y = innerHeight / 3;
+  window.addEventListener('pointermove', e => {
+    x = e.clientX; y = e.clientY;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = null;
+      glow.style.left = x + 'px'; glow.style.top = y + 'px';
+    });
+  }, { passive: true });
+}
+function initMagnetic(){
+  if (reducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  $$('.magnetic').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      el.style.transform = `translate(${dx * 0.18}px, ${dy * 0.28}px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+}
+
+/* Command palette (Ctrl+K) */
+const CMDK_ITEMS = [
+  { label:'Overview',        hint:'command center',   icon:'layout-dashboard', run:() => showView('overview') },
+  { label:'Cybersecurity',   hint:'posture + threats', icon:'shield-check',    run:() => showView('security') },
+  { label:'Network Design',  hint:'topology + subnets', icon:'network',        run:() => showView('network') },
+  { label:'Web Development', hint:'skills + projects', icon:'code-2',          run:() => showView('webdev') },
+  { label:'Services',        hint:'request a service', icon:'briefcase',       run:() => showView('services') },
+  { label:'Reset hardening checklist', hint:'security', icon:'rotate-ccw',     run:() => { saveChecked(new Set()); renderChecklist(); updatePosture(); toast('Checklist reset', 'rotate-ccw'); } },
+  { label:'Calculate subnet 192.168.1.0/24', hint:'network tool', icon:'calculator', run:() => { showView('network'); $('#cidrInput').value = '192.168.1.0/24'; runCalc(); } },
+  { label:'Copy service brief', hint:'services',      icon:'copy',             run:() => copyText(buildMessage(currentBrief()), 'Brief') },
+  { label:'Chat on WhatsApp', hint:'0736 637 677',     icon:'message-circle',   run:() => window.open(waLink(`Hello Fernandes! I'd like to request a service.`), '_blank') },
+  { label:'Email Fernandes',  hint:'fernandestrapstar@gmail.com', icon:'mail', run:() => { location.href = 'mailto:fernandestrapstar@gmail.com'; } },
+];
+let cmdkIndex = 0;
+function cmdkFiltered(){
+  const q = ($('#cmdkInput')?.value || '').trim().toLowerCase();
+  return CMDK_ITEMS.filter(i => !q || (i.label + ' ' + i.hint).toLowerCase().includes(q));
+}
+function renderCmdk(){
+  const items = cmdkFiltered();
+  cmdkIndex = Math.min(cmdkIndex, Math.max(0, items.length - 1));
+  $('#cmdkList').innerHTML = items.length ? items.map((i, idx) => `
+    <button class="cmdk-item ${idx === cmdkIndex ? 'active' : ''} w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border border-transparent text-left transition-colors" data-cmdk="${idx}">
+      <span class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="${i.icon}" class="w-4 h-4"></i></span>
+      <span class="flex-1 min-w-0"><span class="block text-sm font-medium text-white truncate">${esc(i.label)}</span><span class="block font-mono text-[10px] text-slate-500 truncate">${esc(i.hint)}</span></span>
+    </button>`).join('')
+    : '<p class="px-3.5 py-6 text-center font-mono text-xs text-slate-500">no matches — try “network” or “security”</p>';
+  icons();
+  $$('#cmdkList .cmdk-item').forEach(btn => btn.addEventListener('click', () => runCmdk(Number(btn.dataset.cmdk))));
+}
+function runCmdk(idx){
+  const item = cmdkFiltered()[idx];
+  if (!item) return;
+  closeCmdk();
+  item.run();
+}
+function openCmdk(){
+  $('#cmdkModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  $('#cmdkInput').value = ''; cmdkIndex = 0;
+  renderCmdk();
+  setTimeout(() => $('#cmdkInput').focus(), 40);
+}
+function closeCmdk(){
+  $('#cmdkModal').classList.add('hidden');
+  if ($('#cmdkModal').classList.contains('hidden')) document.body.style.overflow = '';
+}
+function initCmdk(){
+  $('#openCmdkBtn')?.addEventListener('click', openCmdk);
+  $$('[data-close-cmdk]').forEach(el => el.addEventListener('click', closeCmdk));
+  $('#cmdkInput').addEventListener('input', () => { cmdkIndex = 0; renderCmdk(); });
+  $('#cmdkInput').addEventListener('keydown', e => {
+    const items = cmdkFiltered();
+    if (e.key === 'ArrowDown') { e.preventDefault(); cmdkIndex = Math.min(cmdkIndex + 1, items.length - 1); renderCmdk(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); cmdkIndex = Math.max(cmdkIndex - 1, 0); renderCmdk(); }
+    else if (e.key === 'Enter') { e.preventDefault(); runCmdk(cmdkIndex); }
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      $('#cmdkModal').classList.contains('hidden') ? openCmdk() : closeCmdk();
+    }
+    if (e.key === 'Escape') closeCmdk();
+  });
+}
+
+
+/* ---------------- Web Dev lab: 3D playground (Three.js) ---------------- */
+let wdScene = null;
+function initWebDev3D(){
+  const canvas = $('#wdCanvas');
+  if (!canvas || !window.THREE || wdScene) return;
+  const stage = $('#wdStage');
+  const reduced = reducedMotion();
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(0, 0.6, 7);
+
+  scene.add(new THREE.AmbientLight(0x99f6e4, 0.7));
+  const key = new THREE.DirectionalLight(0x5eead4, 1.6); key.position.set(4, 6, 6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x34d399, 1.1); rim.position.set(-5, -3, -4); scene.add(rim);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const MAT = () => new THREE.MeshStandardMaterial({ color:0x14b8a6, metalness:0.55, roughness:0.3, wireframe: $('#wdWire').checked });
+  const GEOS = {
+    cube:   () => new THREE.BoxGeometry(2.1, 2.1, 2.1),
+    sphere: () => new THREE.SphereGeometry(1.55, 40, 28),
+    torus:  () => new THREE.TorusGeometry(1.35, 0.5, 20, 48),
+    cone:   () => new THREE.ConeGeometry(1.5, 2.4, 40),
+    icosa:  () => new THREE.IcosahedronGeometry(1.7, 0),
+  };
+  let mesh = new THREE.Mesh(GEOS.cube(), MAT());
+  group.add(mesh);
+
+  // Orbit ring + sparkle particles
+  const ringPts = [];
+  for (let a = 0; a <= 72; a++) { const t = a / 72 * Math.PI * 2; ringPts.push(new THREE.Vector3(Math.cos(t) * 2.7, Math.sin(t) * 0.9, Math.sin(t) * 2.7)); }
+  const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color:0x2dd4bf, transparent:true, opacity:0.55 }));
+  group.add(ring);
+
+  const pCount = 160, pPos = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    const r = 3.4 + Math.random() * 2.2, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    pPos[i*3] = r * Math.sin(ph) * Math.cos(th); pPos[i*3+1] = r * Math.cos(ph) * 0.7; pPos[i*3+2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color:0x5eead4, size:0.04, transparent:true, opacity:0.75 }));
+  scene.add(particles);
+
+  // Controls: shape buttons, speed, wireframe
+  $$('.wd-shape-btn').forEach(btn => btn.addEventListener('click', () => {
+    $$('.wd-shape-btn').forEach(b => b.classList.toggle('wd-btn-active', b === btn));
+    const old = mesh;
+    mesh = new THREE.Mesh(GEOS[btn.dataset.shape](), MAT());
+    group.remove(old); old.geometry.dispose(); old.material.dispose();
+    group.add(mesh);
+    if (!reducedMotion()) mesh.scale.setScalar(0.01), mesh.userData.pop = 0;
+  }));
+  $('#wdWire').addEventListener('change', () => { mesh.material.wireframe = $('#wdWire').checked; });
+  const speedOf = () => Number($('#wdSpeed').value) / 100 * 0.03;
+
+  // Drag to rotate + wheel zoom
+  let dragging = false, lastX = 0, lastY = 0, velY = 0, targetRX = 0.35, targetRY = 0.6;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch {} });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    targetRY += dx * 0.01; targetRX += dy * 0.007;
+    targetRX = Math.max(-1.2, Math.min(1.2, targetRX));
+    velY = dx * 0.0008;
+  });
+  const endDrag = () => { dragging = false; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    camera.position.z = Math.max(4, Math.min(11, camera.position.z + e.deltaY * 0.01));
+  }, { passive: false });
+
+  function resize(){
+    const w = stage.clientWidth || 640, h = stage.clientHeight || 320;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let visible = false;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(en => { visible = en[0].isIntersecting; }, { threshold: 0.05 }).observe(stage);
+  }
+
+  (function animate(){
+    requestAnimationFrame(animate);
+    if (!visible || document.hidden) return;
+    if (!dragging && !reduced) { targetRY += speedOf() + velY; velY *= 0.95; }
+    group.rotation.y += (targetRY - group.rotation.y) * 0.09;
+    group.rotation.x += (targetRX - group.rotation.x) * 0.09;
+    if (mesh.userData.pop !== undefined && mesh.userData.pop < 1) {
+      mesh.userData.pop = Math.min(1, mesh.userData.pop + 0.06);
+      const k = mesh.userData.pop;
+      mesh.scale.setScalar(0.01 + 0.99 * (1 - Math.pow(1 - k, 3)));
+    }
+    particles.rotation.y -= 0.0008;
+    renderer.render(scene, camera);
+  })();
+  wdScene = { renderer, scene, camera };
+}
+
+/* ---------------- Web Dev lab: 3D carousel ---------------- */
+function initWebDevCarousel(){
+  const track = $('#wdCarousel');
+  if (!track || track.children.length) return;
+  const faces = [
+    { icon:'code-2',          name:'JavaScript',  note:'ES6+ · DOM · APIs' },
+    { icon:'atom',            name:'React',       note:'Components · Hooks' },
+    { icon:'wind',            name:'Tailwind',    note:'Utility-first CSS' },
+    { icon:'server-cog',      name:'Node.js',     note:'REST APIs · Auth' },
+    { icon:'database',        name:'SQL',         note:'SQLite · Postgres' },
+    { icon:'shield-check',    name:'Security',    note:'HTTPS · OWASP basics' },
+  ];
+  const N = faces.length, R = 300;
+  track.innerHTML = faces.map((f, i) => `
+    <div class="wd-face cursor-pointer" data-face="${i}" style="transform: rotateY(${i * 360 / N}deg) translateZ(${R}px)" tabindex="0" role="button" aria-label="${esc(f.name)} — activate to flip">
+      <div class="wd-face-inner" style="transform-style:preserve-3d; transition:transform .6s cubic-bezier(.22,1,.36,1); position:relative; width:100%; height:100%">
+        <div class="wd-face front" style="align-items:center;justify-content:center;display:flex;flex-direction:column;gap:.5rem">
+          <i data-lucide="${f.icon}" class="w-10 h-10 text-teal-300"></i>
+          <p class="font-bold text-white">${esc(f.name)}</p>
+          <p class="font-mono text-[10px] text-teal-200/60">${esc(f.note)}</p>
+        </div>
+        <div class="wd-face back" style="align-items:center;justify-content:center;display:flex;flex-direction:column;gap:.5rem">
+          <i data-lucide="sparkles" class="w-8 h-8 text-teal-300"></i>
+          <p class="text-sm text-teal-100/80 px-3">Shipped in real builds — fast, secure, responsive.</p>
+        </div>
+      </div>
+    </div>`).join('');
+  icons();
+
+  let angle = 0;
+  const apply = () => { track.style.transform = `translateZ(-${R}px) rotateY(${angle}deg)`; };
+  apply();
+  const step = 360 / N;
+  $('#wdNext').addEventListener('click', () => { angle -= step; apply(); });
+  $('#wdPrev').addEventListener('click', () => { angle += step; apply(); });
+
+  // Drag to spin
+  const stage = $('#wdCarouselStage');
+  let dragging = false, lastX = 0;
+  stage.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; try { stage.setPointerCapture(e.pointerId); } catch {} });
+  stage.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    angle += (e.clientX - lastX) * 0.35; lastX = e.clientX; apply();
+  });
+  const end = () => { dragging = false; angle = Math.round(angle / step) * step; apply(); };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+
+  // Click / Enter flips a face
+  $$('#wdCarousel .wd-face[data-face]').forEach(face => {
+    const flip = () => {
+      const inner = face.querySelector('.wd-face-inner');
+      const cur = inner.style.transform || '';
+      inner.style.transform = cur.includes('rotateY(180deg)') ? '' : 'rotateY(180deg)';
+    };
+    face.addEventListener('click', flip);
+    face.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  });
+}
+
+/* ---------------- Web Dev lab: code playground ---------------- */
+const WD_DEFAULT_CODE = `// Welcome to the playground — edit me, then hit Run
+const skills = ["JavaScript", "React", "Tailwind", "Node.js"];
+
+console.log("Fernandes Wambu — web dev lab");
+skills.forEach((s, i) => console.log((i + 1) + ". " + s));
+
+const posture = 87;
+console.log("Security posture: " + posture + "% " + (posture >= 75 ? "✓ strong" : "…keep hardening"));`;
+function initWebDevPlayground(){
+  const code = $('#wdCode'), out = $('#wdOutput');
+  if (!code || code.value) return;
+  code.value = WD_DEFAULT_CODE;
+  const run = () => {
+    const lines = [];
+    const fake = (...args) => lines.push(args.map(a => {
+      try { return typeof a === 'string' ? a : JSON.stringify(a); } catch { return String(a); }
+    }).join(' '));
+    try {
+      new Function('console', code.value)({ log: fake, warn: fake, error: fake });
+      out.textContent = lines.length ? lines.join('\n') : '// ran with no output — try console.log(...)';
+      out.style.color = '';
+    } catch (err) {
+      out.textContent = (lines.length ? lines.join('\n') + '\n' : '') + '⚠ ' + err.message;
+      out.style.color = '#fda4af';
+    }
+  };
+  $('#wdRunBtn').addEventListener('click', run);
+  $('#wdResetBtn').addEventListener('click', () => { code.value = WD_DEFAULT_CODE; run(); toast('Playground reset', 'rotate-ccw'); });
+  run();
+}
+
 /* ---------------- Init ---------------- */
 document.addEventListener('DOMContentLoaded', () => {
   tickClock(); setInterval(tickClock, 1000);
-  $('#year').textContent = $('#year2').textContent = new Date().getFullYear();
+  $('#year2').textContent = new Date().getFullYear();
 
   renderChecklist(); updatePosture();
   renderTopology(); runCalc();
@@ -1288,10 +1768,16 @@ document.addEventListener('DOMContentLoaded', () => {
   renderBuilder();
   initHero3D();
   initTiltCards();
+  initWebDevPlayground();
 
-  $('#statNodes').textContent = NODES.length;
+  animateCount($('#statNodes'), NODES.length);
   $('#statUptime').textContent = '99.9%';
-  $('#sideUptime').textContent = '99.9%';
+  initReveal(); initCursorGlow(); initMagnetic(); initCmdk();
+  $$('.sev-pill').forEach(btn => btn.addEventListener('click', () => {
+    threatFilter = btn.dataset.sev;
+    $$('.sev-pill').forEach(b => b.classList.toggle('active', b === btn));
+    applyThreatFilter();
+  }));
 
   for (let i = 0; i < 4; i++) pushThreat();
   for (let i = 0; i < 4; i++) pushActivity();
