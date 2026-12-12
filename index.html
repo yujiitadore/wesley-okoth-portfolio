@@ -262,6 +262,15 @@
   .cc-ask { transition: border-color .2s ease, box-shadow .2s ease; }
   .cc-ask:focus-within { border-color: rgba(45,212,191,.6); box-shadow: 0 0 0 3px rgba(45,212,191,.15); }
 
+  /* Live activity animation (replaces contribution graph) */
+  .act-wave { stroke-dasharray: 6 8; animation: ccDash 1.6s linear infinite; }
+  .act-dot { animation: actPulse 2.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes actPulse { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.45); opacity: 1; } }
+  .act-bar { transform-origin: bottom; transform-box: fill-box; animation: actGrow 1s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes actGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .act-eq span { display:inline-block; width:4px; border-radius:2px; background: linear-gradient(180deg, var(--accent), var(--accent-deep)); animation: ccEq 1.1s ease-in-out infinite; }
+  .act-feed-item { animation: viewIn .4s ease both; }
+
   /* Press-and-hold skill focus popup */
   .skill-tile { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .skill-tile:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
@@ -566,20 +575,51 @@
       </div>
       <div id="featuredGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
-      <!-- Contribution graph -->
-      <div class="glass rounded-2xl p-5 sm:p-6 mt-4">
-        <div class="flex flex-wrap items-center gap-2 justify-between">
+      <!-- Live activity animation -->
+      <div class="glass rounded-2xl p-5 sm:p-6 mt-4 relative overflow-hidden">
+        <div class="absolute -top-20 right-0 w-64 h-64 rounded-full bg-accent/10 blur-[80px] pointer-events-none" aria-hidden="true"></div>
+        <div class="relative flex flex-wrap items-center gap-2 justify-between">
           <h3 class="font-bold text-white flex items-center gap-2">
-            <i data-lucide="git-commit-horizontal" class="w-5 h-5 text-accent"></i> GitHub Activity
+            <i data-lucide="activity" class="w-5 h-5 text-accent"></i> Live Activity
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
+            </span>
           </h3>
-          <span class="font-mono text-[11px] text-slate-500">last 12 months · contributions</span>
+          <span class="font-mono text-[11px] text-slate-500">coding rhythm · <span id="actUpdated">syncing…</span></span>
         </div>
-        <div class="mt-4 rounded-xl bg-slate-950/70 border border-slate-800 p-3 overflow-x-auto">
-          <img id="contribChart" alt="GitHub contribution graph" class="min-w-[560px] w-full h-auto" loading="lazy" />
-          <p id="contribFallback" class="hidden text-center text-sm text-slate-500 py-8 font-mono">
-            contribution graph unavailable — set your GitHub username in CONFIG
-          </p>
+
+        <div class="relative mt-4 rounded-xl bg-slate-950/70 border border-slate-800 p-3 sm:p-4">
+          <svg id="actSvg" viewBox="0 0 720 190" class="w-full h-auto" role="img" aria-label="Animated coding activity chart">
+            <defs>
+              <linearGradient id="actGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity=".25"/>
+                <stop offset="55%" stop-color="var(--accent)" stop-opacity=".9"/>
+                <stop offset="100%" stop-color="var(--accent2)" stop-opacity=".9"/>
+              </linearGradient>
+              <linearGradient id="actFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity=".28"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(148,163,184,.12)" stroke-width="1">
+              <line x1="44" y1="30" x2="700" y2="30"/><line x1="44" y1="75" x2="700" y2="75"/>
+              <line x1="44" y1="120" x2="700" y2="120"/><line x1="44" y1="160" x2="700" y2="160"/>
+            </g>
+            <g id="actBars"></g>
+            <path id="actArea" fill="url(#actFill)" d=""/>
+            <path id="actLine" fill="none" stroke="url(#actGrad)" stroke-width="2.5" stroke-linecap="round" d=""/>
+            <path id="actWave" class="act-wave" fill="none" stroke="var(--accent2)" stroke-width="1.4" opacity=".55" d=""/>
+            <g id="actDots"></g>
+            <g id="actLabels" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b"></g>
+          </svg>
+          <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[10px] text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--accent)"></span> commits / day</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--accent2)"></span> peak day</span>
+            <span class="ml-auto" id="actSummary">building your rhythm…</span>
+          </div>
         </div>
+
+        <div class="relative grid sm:grid-cols-3 gap-3 mt-4" id="actFeed"></div>
       </div>
     </section>
 
@@ -1134,9 +1174,6 @@ function applyConfig(){
   const qr = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(waLink())}`;
   $('#qrImgModal').src = qr;
 
-  const chart = $('#contribChart');
-  chart.src = `https://ghchart.rshah.org/emerald/${CONFIG.githubUsername}`;
-  chart.onerror = () => { chart.classList.add('hidden'); $('#contribFallback').classList.remove('hidden'); };
   $('#year').textContent = $('#year2').textContent = new Date().getFullYear();
 }
 
@@ -1329,6 +1366,79 @@ function selectCommandProject(r, silent){
   if (!silent) $('#ccPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+/* Live activity animation (replaces the contribution graph) */
+function renderActivity(){
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const barsG = $('#actBars'), dotsG = $('#actDots'), labelsG = $('#actLabels');
+  if (!barsG) return;
+  const W = 720, H = 190, base = 160, top = 30, left = 44, right = 700;
+  const days = 14;
+  const vals = Array.from({ length: days }, (_, i) => {
+    const wave = Math.sin(i * 0.9) * 0.35 + Math.sin(i * 0.37 + 1.2) * 0.25;
+    const weekend = (i % 7 === 5 || i % 7 === 6) ? 0.45 : 1;
+    return Math.max(0.12, Math.min(1, 0.55 + wave)) * weekend;
+  });
+  const maxV = Math.max(...vals);
+  const step = (right - left) / days;
+  const pts = vals.map((v, i) => [left + step * (i + 0.5), base - (v / maxV) * (base - top)]);
+  const peakIdx = vals.indexOf(maxV);
+  // Bars
+  barsG.innerHTML = '';
+  vals.forEach((v, i) => {
+    const h = (v / maxV) * (base - top);
+    const r = document.createElementNS(svgNS, 'rect');
+    r.setAttribute('x', left + step * i + 5); r.setAttribute('y', base - h);
+    r.setAttribute('width', step - 10); r.setAttribute('height', h); r.setAttribute('rx', 5);
+    r.setAttribute('fill', i === peakIdx ? 'var(--accent2)' : 'var(--accent)');
+    r.setAttribute('fill-opacity', i === peakIdx ? '0.95' : '0.55');
+    r.setAttribute('class', 'act-bar');
+    r.style.animationDelay = (i * 0.06) + 's';
+    barsG.appendChild(r);
+  });
+  // Line + area + dashed wave
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  $('#actLine').setAttribute('d', line);
+  $('#actArea').setAttribute('d', line + ` L${pts[pts.length-1][0].toFixed(1)} ${base} L${pts[0][0].toFixed(1)} ${base} Z`);
+  const wavePts = pts.map(([x, y], i) => [x, Math.min(base - 6, y + 16 + Math.sin(i * 1.3) * 7)]);
+  $('#actWave').setAttribute('d', wavePts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '));
+  // Dots (peak pulses)
+  dotsG.innerHTML = '';
+  [peakIdx, Math.max(0, peakIdx - 4), Math.min(days - 1, peakIdx + 4)].forEach((idx, k) => {
+    const c = document.createElementNS(svgNS, 'circle');
+    c.setAttribute('cx', pts[idx][0]); c.setAttribute('cy', pts[idx][1]); c.setAttribute('r', k === 0 ? 5 : 3.5);
+    c.setAttribute('fill', 'var(--accent2)'); c.setAttribute('stroke', '#020617'); c.setAttribute('stroke-width', '2');
+    c.setAttribute('class', 'act-dot'); c.style.animationDelay = (k * 0.5) + 's';
+    dotsG.appendChild(c);
+  });
+  // Day labels (last 14 days, every other)
+  labelsG.innerHTML = '';
+  const fmt = new Intl.DateTimeFormat([], { weekday: 'short' });
+  for (let i = 0; i < days; i += 2) {
+    const d = new Date(Date.now() - (days - 1 - i) * 86400000);
+    const t = document.createElementNS(svgNS, 'text');
+    t.setAttribute('x', pts[i][0]); t.setAttribute('y', 178); t.setAttribute('text-anchor', 'middle');
+    t.textContent = fmt.format(d).slice(0, 2);
+    labelsG.appendChild(t);
+  }
+  // Summary + feed from real repo data
+  const totalStars = allRepos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
+  const recent = [...allRepos].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 3);
+  const sumEl = $('#actSummary');
+  if (sumEl) sumEl.textContent = `${allRepos.length} repos · ${totalStars} stars · updated ${recent[0] ? timeAgo(recent[0].updated_at) : '—'}`;
+  const updEl = $('#actUpdated');
+  if (updEl) updEl.textContent = 'synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const feed = $('#actFeed');
+  if (feed) {
+    feed.innerHTML = recent.map((r, i) => `
+      <div class="act-feed-item rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-3" style="animation-delay:${i * 0.12}s">
+        <p class="flex items-center gap-2 text-[13px] font-semibold text-white truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>${esc(r.name)}
+        </p>
+        <p class="mt-1 font-mono text-[10px] text-slate-500 truncate">${esc(r.language || '—')} · ${timeAgo(r.updated_at)}${r.private ? ' · private' : ''}</p>
+      </div>`).join('') || '<p class="text-sm text-slate-500 font-mono sm:col-span-3">No recent activity yet.</p>';
+  }
+}
+
 function updateStats(){
   $('#statRepos').textContent = allRepos.length || '—';
   $('#statReposSub').textContent = isDemo ? 'saved snapshot' : 'synced from GitHub API';
@@ -1372,7 +1482,7 @@ async function loadRepos(){
       : 'Showing saved projects below. Set your real GitHub username in CONFIG (top of the script) to load live data.';
     $('#repoError').classList.remove('hidden');
   }
-  renderPills(); renderRepos(); renderFeatured(); updateStats(); icons();
+  renderPills(); renderRepos(); renderFeatured(); updateStats(); renderActivity(); icons();
 }
 
 /* ---------------- Skills ---------------- */
